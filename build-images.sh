@@ -32,7 +32,7 @@ php_images=(
 )
 composer_image="docker.io/composer:2.11.2"
 node_image="docker.io/library/node:26.13.1-slim"
-extension_installer_image="docker.io/mlocati/php-extension-installer:2.13.3"
+extension_installer_image="docker.io/mlocati/php-extension-installer:2.13.4"
 
 # The About page shows the stack versions: the module version does not tell them
 metadata_file="ui/public/metadata.json"
