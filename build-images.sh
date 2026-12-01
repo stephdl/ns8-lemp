@@ -28,7 +28,7 @@ php_images=(
     "docker.io/php:8.2.35-fpm-trixie"
     "docker.io/php:8.3.36-fpm-trixie"
     "docker.io/php:8.4.27-fpm-trixie"
-    "docker.io/php:8.5.12-fpm-trixie"
+    "docker.io/php:8.5.13-fpm-trixie"
 )
 composer_image="docker.io/composer:2.11.2"
 node_image="docker.io/library/node:26.13.1-slim"
