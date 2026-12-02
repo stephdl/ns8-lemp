@@ -27,7 +27,7 @@ phpmyadmin_image="docker.io/phpmyadmin:5.2.3-fpm"
 php_images=(
     "docker.io/php:8.2.36-fpm-trixie"
     "docker.io/php:8.3.37-fpm-trixie"
-    "docker.io/php:8.4.27-fpm-trixie"
+    "docker.io/php:8.4.28-fpm-trixie"
     "docker.io/php:8.5.13-fpm-trixie"
 )
 composer_image="docker.io/composer:2.11.2"
