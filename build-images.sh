@@ -30,7 +30,7 @@ php_images=(
     "docker.io/php:8.4.28-fpm-trixie"
     "docker.io/php:8.5.13-fpm-trixie"
 )
-composer_image="docker.io/composer:2.11.2"
+composer_image="docker.io/composer:2.11.3"
 node_image="docker.io/library/node:26.13.1-slim"
 extension_installer_image="docker.io/mlocati/php-extension-installer:2.13.4"
 
