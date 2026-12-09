@@ -72,7 +72,7 @@ containers. A refused file stops the action and the running site keeps its confi
 - `host`: host name of the site, with at least one dot. It must not be used by another route of
   Traefik. HTTP is always redirected to HTTPS.
 - `lets_encrypt`: request a Let's Encrypt certificate (true/false).
-- `php_version`: `8.2`, `8.3`, `8.4` or `8.5`. The node pulls only the selected version, and
+- `php_version`: one of the PHP versions the Settings page offers, like `8.4`. The node pulls only the selected version, and
   removes the others.
 - `document_root`: subdirectory of `/app` served by nginx, like `public` for Laravel or Symfony.
   Empty for `/app`. It cannot leave `/app`.
@@ -186,7 +186,7 @@ An update pulls the PHP image of the new module release, writes the configuratio
 and restarts the containers. It removes the PHP images that are no longer used.
 
 MariaDB upgrades its own tables when its version changes. Renovate tracks every image of
-`build-images.sh`: MariaDB stays on 12.3, nginx on the 1.30 stable branch, and each PHP image on
+`build-images.sh`: MariaDB stays on its LTS branch, nginx on its stable branch, and each PHP image on
 its own minor version. A new PHP minor version is added by hand.
 
 ## Uninstall

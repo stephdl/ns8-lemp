@@ -46,10 +46,10 @@ real client address. PHP gets `HTTPS on` and port 443 from nginx.
 
 | Container | Image | Role |
 | --- | --- | --- |
-| `nginx-app` | `docker.io/nginx`, 1.30 branch | web server, reads `/app` only |
+| `nginx-app` | `docker.io/nginx`, stable branch | web server, reads `/app` only |
 | `php-fpm-app` | `ghcr.io/stephdl/lemp-php8.x` | PHP-FPM of the selected version |
 | `cron-app` | same image as `php-fpm-app` | cron jobs of the site |
-| `mariadb-app` | `docker.io/mariadb`, 12.3 branch | databases |
+| `mariadb-app` | `docker.io/mariadb`, LTS branch | databases |
 | `phpmyadmin-app` | `docker.io/phpmyadmin`, fpm variant | phpMyAdmin FPM, its files are mounted read only in `nginx-app` |
 
 `phpmyadmin-app` runs only when `phpmyadmin_enabled` is on.

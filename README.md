@@ -2,7 +2,7 @@
 
 Host one PHP web site on [NethServer 8](https://github.com/NethServer/ns8-core), with nginx,
 PHP-FPM, MariaDB and phpMyAdmin. Each instance serves one host name and owns one site database.
-Pick PHP 8.2, 8.3, 8.4 or 8.5, a preset for WordPress or for a PHP framework, and keep your own
+Pick a PHP version, a preset for WordPress or for a PHP framework, and keep your own
 nginx, PHP and MariaDB settings across updates.
 
 ```mermaid
