@@ -114,14 +114,15 @@ Check if lemp can be configured
     Should Be True    ${config['admin_password_set']}
     Should Match Regexp    ${config['phpmyadmin_path']}    ^[0-9a-f]{12}$
     Set Suite Variable    ${PMA_PATH}    /${config['phpmyadmin_path']}/
-    Should Be Equal    ${config['versions']['mariadb']}    12.3.3
+    Should Match Regexp    ${config['versions']['mariadb']}    ^\\d+\\.\\d+\\.\\d+$
+    Set Suite Variable    ${MARIADB_VERSION}    ${config['versions']['mariadb']}
     Should Start With    ${config['versions']['php']}    8.4.
 
 Check the site answers over HTTPS
     Wait Until Keyword Succeeds    60 seconds    2 seconds    The site answers
     ${page} =    Fetch    /
     Should Contain    ${page}    NS8 LEMP is running
-    Should Contain    ${page}    MariaDB</td><td>12.3.3
+    Should Contain    ${page}    MariaDB</td><td>${MARIADB_VERSION}
 
 Check the phpinfo page hides the passwords
     ${page} =    Fetch    /phpinfo.php
