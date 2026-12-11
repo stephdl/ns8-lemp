@@ -19,7 +19,7 @@ reponame="lemp"
 corepack_version=0.37.0
 
 # Runtime images, pulled by the module
-mariadb_image="docker.io/mariadb:12.3.3"
+mariadb_image="docker.io/mariadb:12.3.4"
 nginx_image="docker.io/nginx:1.30.8"
 phpmyadmin_image="docker.io/phpmyadmin:5.2.3-fpm"
 
