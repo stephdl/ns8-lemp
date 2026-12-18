@@ -164,6 +164,10 @@ Check phpMyAdmin is served on its random path only
     ${page} =    Fetch    /phpmyadmin/
     Should Not Contain    ${page}    pma_username
 
+Check the phpMyAdmin session cookie matches its path
+    ${headers} =    Execute Command    curl -sk -D - -o /dev/null --resolve ${TEST_HOST}:443:127.0.0.1 https://${TEST_HOST}${PMA_PATH}
+    Should Match Regexp    ${headers}    (?i)set-cookie: __Secure-phpMyAdmin_https=[^\r\n]*path=${PMA_PATH};
+
 Check phpMyAdmin can be disabled
     Configure    "php_version":"8.4","phpmyadmin_enabled":false
     Wait Until Keyword Succeeds    60 seconds    2 seconds    The site answers
