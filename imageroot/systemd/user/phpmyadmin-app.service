@@ -23,7 +23,7 @@ ExecStart=/usr/bin/podman run --conmon-pidfile %t/phpmyadmin-app.pid \
     --volume %S/state/phpmyadmin/zz-docker.conf:/usr/local/etc/php-fpm.d/zz-docker.conf:ro,z \
     --env PMA_HOST=127.0.0.1 \
     --env PMA_PORT=3306 \
-    --env PMA_ABSOLUTE_URI=https://${TRAEFIK_HOST}/phpmyadmin/ \
+    --env PMA_ABSOLUTE_URI=https://${TRAEFIK_HOST}/${PHPMYADMIN_PATH}/ \
     --env UPLOAD_LIMIT=${PHP_UPLOAD_MAX_FILESIZE} \
     --env HIDE_PHP_VERSION=1 \
     ${PHPMYADMIN_IMAGE}
