@@ -32,7 +32,10 @@ php_images=(
 )
 composer_image="docker.io/composer:2.11.3"
 node_image="docker.io/library/node:26.15.0-slim"
-extension_installer_image="docker.io/mlocati/php-extension-installer:2.13.4"
+# ghcr.io gives no release date to Renovate, so the tag is read from GitHub releases
+# renovate: datasource=github-releases packageName=mlocati/install-php-extensions
+extension_installer_version=0.14.0
+extension_installer_image="ghcr.io/mlocati/install-php-extensions:${extension_installer_version}"
 
 # The About page shows the stack versions: the module version does not tell them
 metadata_file="ui/public/metadata.json"
