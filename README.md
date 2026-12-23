@@ -93,7 +93,15 @@ permissions reset, cron, the backup dump, the PHP limits, the five PHP versions 
 ./test-module.sh <leader address> ghcr.io/stephdl/lemp:latest
 ```
 
-The CI runs the `install` scenario on a QEMU node after each image build.
+The unit tests in [tests/unit/](tests/unit/) check the settings rules and the document root pattern.
+They need only podman and run on Python 3.11 and 3.13.
+
+```sh
+tests/unit/run.sh
+```
+
+The CI runs them before each image build, and a failure stops the build. It then runs the `install`
+scenario on a QEMU node after the image build.
 
 ## UI translation
 
