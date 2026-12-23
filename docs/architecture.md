@@ -64,7 +64,9 @@ shared library.
 
 No stable release of igbinary, imagick, imap, memcached and msgpack supports PHP 8.6 yet. Their
 commits are pinned in `php86_extension_pins` in `build-images.sh` and passed to the 8.6 build
-only. Delete the array and its `--build-arg` when stable releases exist.
+only. The 8.6 build also has its own installer, `php86_extension_installer_image`, because the
+old one needs pecl, which the 8.6 image no longer has. Delete the array and its `--build-arg`
+when stable releases exist.
 
 `configure-module` and the update pull only the selected version. `lemp-clean-php-images`
 removes the other PHP images after the restart.
