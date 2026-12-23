@@ -93,7 +93,8 @@ permissions reset, cron, the backup dump, the PHP limits, the five PHP versions 
 ./test-module.sh <leader address> ghcr.io/stephdl/lemp:latest
 ```
 
-The unit tests in [tests/unit/](tests/unit/) check the settings rules and the document root pattern.
+The unit tests in [tests/unit/](tests/unit/) check the settings rules, the document root pattern, the
+generated nginx, PHP and MariaDB files, and the PHP limits step.
 They need only podman and run on Python 3.11 and 3.13.
 
 ```sh
