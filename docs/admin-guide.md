@@ -90,6 +90,17 @@ containers. A refused file stops the action and the running site keeps its confi
 - `user_domain`: user domain whose bind credentials go to PHP. Empty for none.
 - `mail_from`: sender of PHP `mail()`. Empty means `noreply@<host>`.
 
+### PHP 8.6
+
+PHP 8.6 uses stricter session cookies by default. `session.cookie_httponly` is On,
+`session.cookie_samesite` is Lax and `session.use_strict_mode` is On. On PHP 8.5 they are Off,
+empty and Off. A login that comes back by a POST from another site, like SSO or a payment
+page, can lose its session. Change the values in `php/php.d/90-custom.ini`.
+
+The 8.6 image is thread-safe (ZTS), the other images are not. A custom extension must be
+rebuilt for it. Five extensions come from unreleased commits: igbinary, imagick, imap,
+memcached and msgpack.
+
 ### PHP limits
 
 The Settings page shows sliders for these values.

@@ -87,7 +87,7 @@ the site.
 
 The Robot Framework tests in [tests/](tests/) install the module and check the settings, the
 passwords, phpMyAdmin and its random path, the WordPress preset, the custom files, the
-permissions reset, cron, the backup dump, the PHP limits, the four PHP versions and the removal.
+permissions reset, cron, the backup dump, the PHP limits, the five PHP versions and the removal.
 
 ```sh
 ./test-module.sh <leader address> ghcr.io/stephdl/lemp:latest

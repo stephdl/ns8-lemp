@@ -36,6 +36,11 @@
             "allowedVersions": "/^8\\.5\\.\\d+-fpm-trixie$/"
         },
         {
+            "matchDepNames": ["php"],
+            "matchCurrentValue": "/^8\\.6\\./",
+            "allowedVersions": "/^8\\.6\\.\\d+-fpm-trixie$/"
+        },
+        {
             "description": "A phpMyAdmin major can drop support for the MariaDB version: review it by hand",
             "matchDepNames": ["phpmyadmin"],
             "matchUpdateTypes": ["major"],

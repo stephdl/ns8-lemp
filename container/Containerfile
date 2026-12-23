@@ -19,9 +19,12 @@ COPY --from=composer /usr/bin/composer /usr/local/bin/composer
 # One list for the install and for the build check below, so they cannot drift.
 # opcache is checked apart: php -m lists it as "Zend OPcache".
 ENV LEMP_PHP_EXTENSIONS="apcu bcmath bz2 calendar exif ffi ftp gd gettext gmp igbinary imagick \
-imap intl ldap memcached msgpack mysqli odbc pcntl pdo_mysql pdo_odbc shmop soap sockets \
+imap intl ldap mbstring memcached msgpack mysqli odbc pcntl pdo_mysql pdo_odbc shmop soap sockets \
 sysvmsg sysvsem sysvshm tidy xsl zip"
-RUN install-php-extensions ${LEMP_PHP_EXTENSIONS} opcache && \
+# Pinned sources, PHP 8.6 only. apcu goes first: igbinary and msgpack need its headers for their APCu serializers
+ARG PHP_EXTENSION_PINS=""
+RUN if [ -n "${PHP_EXTENSION_PINS}" ]; then install-php-extensions apcu && install-php-extensions ${PHP_EXTENSION_PINS}; fi && \
+    install-php-extensions ${LEMP_PHP_EXTENSIONS} opcache && \
     rm /usr/local/bin/install-php-extensions
 
 # Admin tools of ns8-lamp. msmtp replaces ssmtp, which is no longer maintained

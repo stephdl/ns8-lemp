@@ -62,6 +62,10 @@ composer, msmtp, cron and the admin tools: git, curl, wget, rsync, ssh, ftp, zip
 nano, tree, pwgen and the mariadb client. The build fails if an extension is missing or lacks a
 shared library.
 
+No stable release of igbinary, imagick, imap, memcached and msgpack supports PHP 8.6 yet. Their
+commits are pinned in `php86_extension_pins` in `build-images.sh` and passed to the 8.6 build
+only. Delete the array and its `--build-arg` when stable releases exist.
+
 `configure-module` and the update pull only the selected version. `lemp-clean-php-images`
 removes the other PHP images after the restart.
 
