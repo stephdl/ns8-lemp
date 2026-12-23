@@ -92,6 +92,8 @@ containers. A refused file stops the action and the running site keeps its confi
 
 ### PHP 8.6
 
+PHP 8.6 is experimental: five extensions come from unreleased commits and the image is thread-safe.
+
 PHP 8.6 uses stricter session cookies by default. `session.cookie_httponly` is On,
 `session.cookie_samesite` is Lax and `session.use_strict_mode` is On. On PHP 8.5 they are Off,
 empty and Off. A login that comes back by a POST from another site, like SSO or a payment

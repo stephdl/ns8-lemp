@@ -93,6 +93,7 @@
     "php_version": "Version de PHP",
     "choose_php_version": "Choisissez une version de PHP",
     "php_eol_title": "Fin de PHP 8.2 proche",
+    "php_experimental": "expérimental",
     "php_eol_description": "Le support de sécurité de PHP 8.2 se termine le 31 décembre 2026. Passez le site à une version plus récente.",
     "php_memory_limit": "Limite mémoire",
     "size_invalid": "Utilisez un nombre entier de Mio",

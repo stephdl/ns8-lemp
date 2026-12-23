@@ -93,6 +93,7 @@
     "php_version": "PHP-Version",
     "choose_php_version": "PHP-Version wählen",
     "php_eol_title": "PHP 8.2 endet bald",
+    "php_experimental": "experimentell",
     "php_eol_description": "Der Sicherheitssupport für PHP 8.2 endet am 31. Dezember 2026. Stellen Sie die Website auf eine neuere Version um.",
     "php_memory_limit": "Speicherlimit",
     "size_invalid": "Verwenden Sie eine ganze Zahl in MiB",

@@ -694,7 +694,12 @@ export default {
     phpVersionOptions() {
       return PHP_VERSIONS.map((value) => ({
         name: value,
-        label: "PHP " + value,
+        label:
+          "PHP " +
+          value +
+          (value === "8.6"
+            ? " (" + this.$t("settings.php_experimental") + ")"
+            : ""),
         value,
       }));
     },
