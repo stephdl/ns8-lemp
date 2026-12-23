@@ -16,4 +16,4 @@ jobs:
       - uses: NethServer/ns8-github-actions/.github/actions/delete-image@v1
         with:
           images: "lemp lemp-php8.2 lemp-php8.3 lemp-php8.4 lemp-php8.5 lemp-php8.6"
-          delete_image_token: ${{ secrets.IMAGES_CLEANUP_TOKEN }}
+          delete_image_token: ${{ secrets.GITHUB_TOKEN }}
