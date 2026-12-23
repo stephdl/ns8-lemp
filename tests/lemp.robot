@@ -382,6 +382,11 @@ Check PHP 8.3
 Check PHP 8.5
     Check PHP version    8.5
 
+Check PHP 8.6
+    Check PHP version    8.6
+    ${config} =    Run task    module/${module_id}/get-configuration    {}
+    Should Be Equal    ${config['php_version']}    8.6
+
 Check PHP 8.4
     Check PHP version    8.4
 

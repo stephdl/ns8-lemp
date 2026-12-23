@@ -93,6 +93,7 @@
     "php_version": "PHP bertsioa",
     "choose_php_version": "Aukeratu PHP bertsio bat",
     "php_eol_title": "PHP 8.2 laster amaituko da",
+    "php_experimental": "esperimentala",
     "php_eol_description": "PHP 8.2ren segurtasun-euskarria 2026ko abenduaren 31n amaitzen da. Eraman webgunea bertsio berriago batera.",
     "php_memory_limit": "Memoria-muga",
     "size_invalid": "Erabili MiB zenbaki oso bat",

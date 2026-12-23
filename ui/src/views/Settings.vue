@@ -527,7 +527,7 @@ import {
 import ResetPermissionsModal from "@/components/ResetPermissionsModal.vue";
 import Reset20 from "@carbon/icons-vue/es/reset/20";
 
-const PHP_VERSIONS = ["8.5", "8.4", "8.3", "8.2"];
+const PHP_VERSIONS = ["8.6", "8.5", "8.4", "8.3", "8.2"];
 // PHP size like 512M, 1G or 1536K, in whole MiB for the sliders
 function sizeToMib(size) {
   const factor = { K: 1 / 1024, M: 1, G: 1024 }[size.slice(-1).toUpperCase()];
@@ -694,7 +694,12 @@ export default {
     phpVersionOptions() {
       return PHP_VERSIONS.map((value) => ({
         name: value,
-        label: "PHP " + value,
+        label:
+          "PHP " +
+          value +
+          (value === "8.6"
+            ? " (" + this.$t("settings.php_experimental") + ")"
+            : ""),
         value,
       }));
     },

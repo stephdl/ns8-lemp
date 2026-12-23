@@ -29,7 +29,21 @@ php_images=(
     "docker.io/php:8.3.37-fpm-trixie"
     "docker.io/php:8.4.28-fpm-trixie"
     "docker.io/php:8.5.13-fpm-trixie"
+    "docker.io/php:8.6.1-fpm-trixie"
 )
+# No stable release of these extensions supports PHP 8.6 yet: delete this array and its use below when there is one
+php86_extension_pins=(
+    "gh:igbinary/igbinary@938c05d3eb953663b20f4bcc7ca5b4cafb249b52"
+    "gh:Imagick/imagick@6e058f221ce6e51173608b99da6e47e45b621934"
+    "gh:php/pecl-mail-imap@c441c79add125f5a01f88332805221edeebe47b0"
+    "gh:php-memcached-dev/php-memcached@f9c47538335df2040a0c2fc2a838ca65e59084fa"
+    "gh:msgpack/msgpack-php@4a6890850a9065f9a211951df4fc39c5a4c498ab"
+)
+# The PHP 8.6 image has no pecl, which the installer above needs, so it has its own installer
+# ghcr.io gives no release date to Renovate, so the tag is read from GitHub releases
+# renovate: datasource=github-releases packageName=mlocati/install-php-extensions
+php86_extension_installer_version=0.14.0
+php86_extension_installer_image="ghcr.io/mlocati/install-php-extensions:${php86_extension_installer_version}"
 composer_image="docker.io/composer:2.11.3"
 node_image="docker.io/library/node:26.15.0-slim"
 extension_installer_image="docker.io/mlocati/php-extension-installer:2.13.4"
@@ -52,13 +66,20 @@ pids=()
 for php_image in "${php_images[@]}"; do
     php_tag="${php_image#*:}"
     php_minor="${php_tag%.*}"
+    installer_image="${extension_installer_image}"
+    pin_args=()
+    if [[ "${php_minor}" == "8.6" ]]; then
+        installer_image="${php86_extension_installer_image}"
+        pin_args=(--build-arg "PHP_EXTENSION_PINS=${php86_extension_pins[*]}")
+    fi
     (
         buildah build \
             --force-rm \
             --layers \
             --build-arg "PHP_IMAGE=${php_image}" \
             --build-arg "COMPOSER_IMAGE=${composer_image}" \
-            --build-arg "EXTENSION_INSTALLER_IMAGE=${extension_installer_image}" \
+            --build-arg "EXTENSION_INSTALLER_IMAGE=${installer_image}" \
+            "${pin_args[@]}" \
             --tag "${repobase}/${reponame}-php${php_minor}" \
             --file container/Containerfile \
             container 2>&1 | sed -u "s/^/[PHP ${php_minor}] /"
