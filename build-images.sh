@@ -45,7 +45,7 @@ php86_extension_pins=(
 php86_extension_installer_version=0.14.0
 php86_extension_installer_image="ghcr.io/mlocati/install-php-extensions:${php86_extension_installer_version}"
 composer_image="docker.io/composer:2.11.3"
-node_image="docker.io/library/node:26.15.0-slim"
+node_image="docker.io/library/node:26.15.1-slim"
 extension_installer_image="docker.io/mlocati/php-extension-installer:2.13.4"
 
 # The About page shows the stack versions: the module version does not tell them
