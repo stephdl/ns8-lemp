@@ -28,7 +28,7 @@ php_images=(
     "docker.io/php:8.2.36-fpm-trixie"
     "docker.io/php:8.3.37-fpm-trixie"
     "docker.io/php:8.4.28-fpm-trixie"
-    "docker.io/php:8.5.13-fpm-trixie"
+    "docker.io/php:8.5.14-fpm-trixie"
     "docker.io/php:8.6.1-fpm-trixie"
 )
 # No stable release of these extensions supports PHP 8.6 yet: delete this array and its use below when there is one
