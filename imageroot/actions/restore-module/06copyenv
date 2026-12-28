@@ -14,8 +14,8 @@ request = json.load(sys.stdin)
 
 original_environment = request["environment"]
 
-# ROUTE_HOST makes the host check accept the backup's own host, so a restore next to a
-# running original succeeds, like other NS8 modules: Traefik then has two routes for it
-for evar in lemp.ENV_VARS + ["DB_PASSWORD_SET", "ADMIN_PASSWORD_SET", "PHPMYADMIN_PATH", "ROUTE_HOST"]:
+# With its host already saved, a restore next to a running original passes the host check:
+# Traefik then has two routes for it
+for evar in lemp.ENV_VARS + ["DB_PASSWORD_SET", "ADMIN_PASSWORD_SET", "PHPMYADMIN_PATH"]:
     if evar in original_environment:
         agent.set_env(evar, original_environment[evar])

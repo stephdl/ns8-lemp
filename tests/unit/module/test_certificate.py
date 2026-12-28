@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 
-"""A restore, a clone and a move ask for no certificate, and a refused one is not saved."""
+"""A restore, a clone and a move are identical copies without a certificate, and a refused one is not saved."""
 
 import io
 import json
@@ -17,7 +17,8 @@ import pytest
 from conftest import DEFAULT_SETTINGS, ROOT
 
 ACTIONS = ROOT / "imageroot/actions"
-SITE = {"TRAEFIK_HOST": "www.example.org", "TRAEFIK_LETS_ENCRYPT": "True", "PHP_VERSION": "8.3"}
+SITE = {"TRAEFIK_HOST": "www.example.org", "TRAEFIK_LETS_ENCRYPT": "True", "PHP_VERSION": "8.3",
+        "USER_DOMAIN": "gone.example.org"}
 
 
 @pytest.fixture
@@ -26,9 +27,6 @@ def step(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     (tmp_path / "secrets").mkdir()
     done = types.SimpleNamespace(env={}, tasks=[], routes=[])
-    ldapproxy = types.ModuleType("agent.ldapproxy")
-    ldapproxy.Ldapproxy = lambda: types.SimpleNamespace(get_domains_list=lambda: [])
-    monkeypatch.setitem(sys.modules, "agent.ldapproxy", ldapproxy)
 
     def run_task(**kwargs):
         done.tasks.append(kwargs)
@@ -54,26 +52,27 @@ def step(tmp_path, monkeypatch):
     return run
 
 
-def test_restore_asks_for_no_certificate(step):
-    done = step("restore-module/50configure", {"environment": SITE})
+def assert_identical_copy(done):
+    assert len(done.tasks) == 1
     data = done.tasks[0]["data"]
     assert data["lets_encrypt"] is False
     assert (data["host"], data["php_version"]) == ("www.example.org", "8.3")
+    # Kept even when the domain is not in the cluster
+    assert data["user_domain"] == "gone.example.org"
 
 
-def test_move_asks_for_no_certificate(step):
-    done = step("clone-module/50configure", {"replace": True}, SITE)
-    data = done.tasks[0]["data"]
-    assert data["lets_encrypt"] is False
-    assert (data["host"], data["php_version"]) == ("www.example.org", "8.3")
+def test_restore_is_an_identical_copy(step):
+    assert_identical_copy(step("restore-module/50configure", {"environment": SITE}))
 
 
-def test_clone_forgets_the_certificate(step):
-    with pytest.raises(SystemExit) as stop:
-        step("clone-module/50configure", {"replace": False}, SITE)
-    assert stop.value.code == 0
-    assert step.done.env["TRAEFIK_LETS_ENCRYPT"] == "False"
-    assert step.done.tasks == []
+@pytest.mark.parametrize("replace", [False, True])
+def test_clone_and_move_are_identical_copies(step, replace):
+    assert_identical_copy(step("clone-module/50configure", {"replace": replace}, SITE))
+
+
+@pytest.mark.parametrize("name", ["restore-module/50configure", "clone-module/50configure"])
+def test_a_never_configured_instance_is_not_configured(step, name):
+    assert step(name, {"environment": {}}).tasks == []
 
 
 def save(step, request):

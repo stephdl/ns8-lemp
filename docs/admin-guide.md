@@ -180,18 +180,19 @@ Set `user_domain` to give the bind credentials of a user domain to PHP, in the `
 variables. The site must handle the LDAP login itself. When the bind password of the domain
 changes, PHP-FPM and cron restart to get it.
 
+If the user domain is removed from the cluster, PHP gets no LDAP credentials. Settings keeps the
+domain and shows a warning. When the domain comes back, PHP gets them again with nothing to do.
+
 ## Backup, restore and clone
 
 The backup holds a dump of all databases with the MariaDB accounts, so the passwords stay the
 same. It also holds the `app` volume, the secrets and the custom files.
 
-A restore on a cluster without the user domain drops the LDAP variables, with a warning.
+A restore, a clone and a move give an identical copy: same host name, settings, data and
+passwords. A user domain that is not in the cluster is kept too.
 
-A restore keeps the host name, even when the original instance still runs on the same node. Both
-then share the host until you remove the original, or set a new host name on one of them.
-
-A clone keeps the host name of its source, but gets no web route. Set a new host name in
-Settings. A move keeps its host name.
+A clone, or a restore next to a running original, shares the host name with it, and either one may
+answer. Remove one of them, or set a new host name on one of them in Settings.
 
 A restore, a clone and a move turn Let's Encrypt off, because the DNS may still point to the old
 node. Turn it on again in Settings when the host name points to the new one.

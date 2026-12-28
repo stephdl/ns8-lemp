@@ -141,16 +141,23 @@ backed up: they are rebuilt.
 
 `restore-module` copies the settings and the phpMyAdmin path back, then loads the dump in a
 temporary MariaDB container with no network. It sets the health check accounts again, since the
-dump brings those of the source. Then it runs `configure-module` without passwords: the restored
-secrets keep them. Let's Encrypt is off. Without the user domain in the cluster, LDAP is dropped with a warning.
+dump brings those of the source. Then it runs `configure-module` with the settings of the source,
+without passwords: the restored secrets keep them. `clone-module` does the same, for a clone and for
+a move. The request comes from `lemp_copy.py`, always with Let's Encrypt off.
 
-`clone-module` without `replace` drops the route host and stops: the clone needs a new host name.
-With `replace`, a move, it runs `configure-module` with the same settings. Both turn Let's Encrypt off.
+`configure-module` accepts the host and the user domain already saved, without a check: a copy may
+share the host of its source, and its domain may be missing. A new host used elsewhere, or a new
+domain that is not in the cluster, is refused.
 
 ## Events and update
 
-`smarthost-changed` and `user-domain-changed` restart `php-fpm-app` and `cron-app`, which read
-their env files at start.
+`smarthost-changed` restarts `php-fpm-app` and `cron-app`, which read their env files at start.
+
+`lemp-domain-changed` handles `user-domain-changed` and `service-ldap-changed`. An internal domain
+that comes back sends only the second one. The script binds the domain, because the core refuses to
+bind a missing one, and waits for the LDAP proxy to give it a port. Then it restarts the same
+containers, only if the credentials are not the same. It binds only when needed: a bind makes the
+account providers send `service-ldap-changed` again.
 
 `update-module.d` runs in order:
 
