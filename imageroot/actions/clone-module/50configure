@@ -23,12 +23,13 @@ if user_domain and user_domain not in Ldapproxy().get_domains_list():
 # A plain clone keeps running next to its source: the admin must give it a new host name
 if not request.get("replace"):
     agent.unset_env("ROUTE_HOST")
+    agent.set_env("TRAEFIK_LETS_ENCRYPT", "False")
     if user_domain:
         agent.bind_user_domains([user_domain])
     print(agent.SD_WARNING + "Cloned instance has no web route, set a new host name in Settings", file=sys.stderr)
     sys.exit(0)
 
-data = lemp.request_from_env(os.environ)
+data = lemp.request_without_certificate(os.environ)
 data["user_domain"] = user_domain
 configure_retval = agent.tasks.run(agent_id=os.environ["AGENT_ID"], action="configure-module", data=data)
 agent.assert_exp(configure_retval["exit_code"] == 0, "The configure-module subtask failed!")

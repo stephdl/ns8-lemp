@@ -193,6 +193,9 @@ then share the host until you remove the original, or set a new host name on one
 A clone keeps the host name of its source, but gets no web route. Set a new host name in
 Settings. A move keeps its host name.
 
+A restore, a clone and a move turn Let's Encrypt off, because the DNS may still point to the old
+node. Turn it on again in Settings when the host name points to the new one.
+
 ## Update
 
 An update pulls the PHP image of the new module release, writes the configuration files again
