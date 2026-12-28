@@ -7,6 +7,9 @@
     <cv-row>
       <cv-column class="page-title">
         <h2>{{ $t("settings.title") }}</h2>
+        <div class="title-description">
+          {{ $t("settings.description") }}
+        </div>
       </cv-column>
     </cv-row>
     <cv-row v-if="error.getConfiguration">
@@ -15,6 +18,16 @@
           kind="error"
           :title="$t('action.get-configuration')"
           :description="error.getConfiguration"
+          :showCloseButton="false"
+        />
+      </cv-column>
+    </cv-row>
+    <cv-row v-if="error.getStatus">
+      <cv-column>
+        <NsInlineNotification
+          kind="error"
+          :title="$t('action.get-status')"
+          :description="error.getStatus"
           :showCloseButton="false"
         />
       </cv-column>
@@ -31,480 +44,522 @@
     </cv-row>
     <cv-row>
       <cv-column>
-        <cv-tile light>
-          <cv-form @submit.prevent="configureModule">
-            <!-- web site -->
-            <h4 class="mg-bottom-md">{{ $t("settings.web_site") }}</h4>
-            <NsTextInput
-              :label="$t('settings.host')"
-              placeholder="www.example.org"
-              v-model.trim="host"
-              class="mg-bottom"
-              :invalid-message="$t(error.host)"
-              :disabled="stillLoading"
-              ref="host"
-            />
-            <NsToggle
-              value="letsEncrypt"
-              :label="core.$t('apps_lets_encrypt.request_https_certificate')"
-              v-model="isLetsEncryptEnabled"
-              :disabled="stillLoading"
-              class="mg-bottom"
-            >
-              <template #tooltip>
-                <div class="mg-bottom-sm">
-                  {{ core.$t("apps_lets_encrypt.lets_encrypt_tips") }}
-                </div>
-                <div class="mg-bottom-sm">
-                  <cv-link @click="goToCertificates">
-                    {{ core.$t("apps_lets_encrypt.go_to_tls_certificates") }}
-                  </cv-link>
-                </div>
-              </template>
-              <template slot="text-left">{{
-                $t("settings.disabled")
-              }}</template>
-              <template slot="text-right">{{
-                $t("settings.enabled")
-              }}</template>
-            </NsToggle>
-            <NsInlineNotification
-              v-if="isLetsEncryptCurrentlyEnabled && !isLetsEncryptEnabled"
-              kind="warning"
-              :title="
-                core.$t('apps_lets_encrypt.lets_encrypt_disabled_warning')
-              "
-              :description="
-                core.$t(
-                  'apps_lets_encrypt.lets_encrypt_disabled_warning_description',
-                  {
-                    node: status.node_ui_name
-                      ? status.node_ui_name
-                      : status.node,
-                  }
-                )
-              "
-              :showCloseButton="false"
-            />
-
-            <!-- PHP -->
-            <h4 class="mg-bottom-md mg-top">{{ $t("settings.php") }}</h4>
-            <NsComboBox
-              v-model="phpVersion"
-              :title="$t('settings.php_version')"
-              :label="$t('settings.choose_php_version')"
-              :options="phpVersionOptions"
-              :autoFilter="true"
-              :autoHighlight="true"
-              :invalid-message="$t(error.php_version)"
-              :disabled="stillLoading"
-              class="mg-bottom maxwidth"
-              ref="php_version"
-            />
-            <NsInlineNotification
-              v-if="phpVersion === '8.2'"
-              kind="warning"
-              :title="$t('settings.php_eol_title')"
-              :description="$t('settings.php_eol_description')"
-              :showCloseButton="false"
-            />
-            <!-- database -->
-            <h4 class="mg-bottom-md mg-top">{{ $t("settings.database") }}</h4>
-            <NsInlineNotification
-              kind="info"
-              :title="$t('settings.database_info_title')"
-              :description="$t('settings.database_info_description')"
-              :showCloseButton="false"
-            />
-            <NsTextInput
-              :label="$t('settings.db_name')"
-              placeholder="app"
-              v-model.trim="dbName"
-              :helper-text="$t('settings.db_name_helper')"
-              :invalid-message="$t(error.db_name)"
-              :disabled="stillLoading || isDbPasswordSet"
-              class="mg-bottom maxwidth"
-              ref="db_name"
-            />
-            <NsTextInput
-              :label="$t('settings.db_user')"
-              placeholder="app"
-              v-model.trim="dbUser"
-              :invalid-message="$t(error.db_user)"
-              :disabled="stillLoading || isDbPasswordSet"
-              class="mg-bottom maxwidth"
-              ref="db_user"
-            />
-            <NsToggle
-              v-if="isDbPasswordSet"
-              key="changeDbPassword"
-              value="changeDbPassword"
-              :label="$t('settings.change_db_password')"
-              v-model="isChangeDbPassword"
-              :disabled="stillLoading"
-              class="mg-bottom"
-            >
-              <template slot="text-left">{{
-                $t("settings.disabled")
-              }}</template>
-              <template slot="text-right">{{
-                $t("settings.enabled")
-              }}</template>
-            </NsToggle>
-            <NsPasswordInput
-              v-if="isDbPasswordActive"
-              key="dbPassword"
-              v-model="dbPassword"
-              :newPasswordLabel="$t('settings.db_password')"
-              :confirmPasswordLabel="$t('settings.db_password_confirm')"
-              :newPasswordInvalidMessage="$t(error.db_password)"
-              :confirmPasswordInvalidMessage="$t(error.db_password_confirm)"
-              :passwordHideLabel="core.$t('password.hide_password')"
-              :passwordShowLabel="core.$t('password.show_password')"
-              :lengthLabel="core.$t('password.long_enough')"
-              :lowercaseLabel="core.$t('password.lowercase_letter')"
-              :uppercaseLabel="core.$t('password.uppercase_letter')"
-              :numberLabel="core.$t('password.number')"
-              :symbolLabel="core.$t('password.symbol')"
-              :equalLabel="core.$t('password.equal')"
-              :focus="focusDbPasswordField"
-              :minLength="8"
-              :disabled="stillLoading"
-              @passwordValidation="onDbPasswordValidation"
-              class="mg-bottom maxwidth"
-            />
-            <!-- MariaDB administrator and phpMyAdmin -->
-            <h4 class="mg-bottom-md mg-top">
-              {{ $t("settings.admin_account") }}
-            </h4>
-            <NsInlineNotification
-              kind="info"
-              :title="$t('settings.admin_account_info_title')"
-              :description="$t('settings.admin_account_info_description')"
-              :showCloseButton="false"
-            />
-            <NsToggle
-              v-if="isAdminPasswordSet"
-              key="changeAdminPassword"
-              value="changeAdminPassword"
-              :label="$t('settings.change_admin_password')"
-              v-model="isChangeAdminPassword"
-              :disabled="stillLoading"
-              class="mg-bottom"
-            >
-              <template slot="text-left">{{
-                $t("settings.disabled")
-              }}</template>
-              <template slot="text-right">{{
-                $t("settings.enabled")
-              }}</template>
-            </NsToggle>
-            <NsPasswordInput
-              v-if="isAdminPasswordActive"
-              key="adminPassword"
-              v-model="adminPassword"
-              :newPasswordLabel="$t('settings.admin_password')"
-              :confirmPasswordLabel="$t('settings.admin_password_confirm')"
-              :newPasswordInvalidMessage="$t(error.admin_password)"
-              :confirmPasswordInvalidMessage="$t(error.admin_password_confirm)"
-              :passwordHideLabel="core.$t('password.hide_password')"
-              :passwordShowLabel="core.$t('password.show_password')"
-              :lengthLabel="core.$t('password.long_enough')"
-              :lowercaseLabel="core.$t('password.lowercase_letter')"
-              :uppercaseLabel="core.$t('password.uppercase_letter')"
-              :numberLabel="core.$t('password.number')"
-              :symbolLabel="core.$t('password.symbol')"
-              :equalLabel="core.$t('password.equal')"
-              :focus="focusAdminPasswordField"
-              :minLength="8"
-              :disabled="stillLoading"
-              @passwordValidation="onAdminPasswordValidation"
-              class="mg-bottom maxwidth"
-            />
-            <NsToggle
-              value="phpmyadminEnabled"
-              :label="$t('settings.phpmyadmin')"
-              v-model="isPhpmyadminEnabled"
-              :disabled="stillLoading"
-              class="mg-bottom"
-            >
-              <template #tooltip>
-                {{ $t("settings.phpmyadmin_tooltip") }}
-              </template>
-              <template slot="text-left">{{
-                $t("settings.disabled")
-              }}</template>
-              <template slot="text-right">{{
-                $t("settings.enabled")
-              }}</template>
-            </NsToggle>
-
-            <NsInlineNotification
-              v-if="!loading.getConfiguration && !smarthost.enabled"
-              kind="warning"
-              :title="$t('settings.smarthost_disabled_title')"
-              :description="$t('settings.smarthost_disabled_description')"
-              :actionLabel="$t('settings.go_to_smarthost')"
-              @action="goToSmarthost"
-              :showCloseButton="false"
-            />
-            <cv-accordion ref="accordion" class="maxwidth mg-bottom mg-top">
-              <cv-accordion-item :open="toggleAccordion[0]">
-                <template slot="title">{{ $t("settings.advanced") }}</template>
-                <template slot="content">
-                  <h4 class="mg-bottom-md">{{ $t("settings.web_server") }}</h4>
-                  <NsTextInput
-                    :label="$t('settings.document_root')"
-                    placeholder="public"
-                    v-model.trim="documentRoot"
-                    :helper-text="$t('settings.document_root_helper')"
-                    :invalid-message="$t(error.document_root)"
-                    :disabled="stillLoading"
-                    class="mg-bottom maxwidth"
-                    ref="document_root"
-                  />
-                  <NsComboBox
-                    v-model="nginxPreset"
-                    :title="$t('settings.nginx_preset')"
-                    :label="$t('settings.choose_nginx_preset')"
-                    :options="nginxPresetOptions"
-                    :autoFilter="true"
-                    :autoHighlight="true"
-                    :invalid-message="$t(error.nginx_preset)"
-                    :helper-text="$t('settings.nginx_preset_helper')"
-                    :disabled="stillLoading"
-                    class="mg-bottom maxwidth"
-                    ref="nginx_preset"
-                  />
-                  <h4 class="mg-bottom-md mg-top">
-                    {{ $t("settings.php_tuning") }}
-                  </h4>
-                  <!-- NsSlider reads invalidMessage only when it renders: the key re-renders it on a new error -->
-                  <NsSlider
-                    :label="$t('settings.php_memory_limit')"
-                    min="128"
-                    max="4096"
-                    step="1"
-                    minLabel=""
-                    maxLabel=""
-                    v-model="phpMemoryLimitMib"
-                    :unitLabel="$t('settings.unit_mib')"
-                    :invalidMessage="$t(error.php_memory_limit)"
-                    :key="'php_memory_limit-' + error.php_memory_limit"
-                    :disabled="stillLoading"
-                    class="mg-bottom"
-                    ref="php_memory_limit"
-                  />
-                  <NsSlider
-                    :label="$t('settings.php_upload_max_filesize')"
-                    min="2"
-                    max="2048"
-                    step="1"
-                    minLabel=""
-                    maxLabel=""
-                    v-model="phpUploadMaxFilesizeMib"
-                    :unitLabel="$t('settings.unit_mib')"
-                    :invalidMessage="$t(error.php_upload_max_filesize)"
-                    :key="
-                      'php_upload_max_filesize-' + error.php_upload_max_filesize
-                    "
-                    :disabled="stillLoading"
-                    class="mg-bottom"
-                    ref="php_upload_max_filesize"
-                  />
-                  <NsSlider
-                    :label="$t('settings.php_max_execution_time')"
-                    min="1"
-                    max="3600"
-                    step="1"
-                    minLabel=""
-                    maxLabel=""
-                    v-model="phpMaxExecutionTime"
-                    :unitLabel="$t('settings.unit_seconds')"
-                    :showUnlimited="true"
-                    :isUnlimited="isExecutionTimeUnlimited"
-                    :unlimitedLabel="$t('settings.unlimited')"
-                    :limitedLabel="$t('settings.limited')"
-                    @unlimited="isExecutionTimeUnlimited = $event"
-                    :invalidMessage="$t(error.php_max_execution_time)"
-                    :key="
-                      'php_max_execution_time-' + error.php_max_execution_time
-                    "
-                    :disabled="stillLoading"
-                    class="mg-bottom"
-                    ref="php_max_execution_time"
-                  />
-                  <NsComboBox
-                    v-model="phpTimezone"
-                    :title="$t('settings.php_timezone')"
-                    :label="$t('settings.choose_php_timezone')"
-                    :options="timezoneOptions"
-                    :autoFilter="true"
-                    :autoHighlight="true"
-                    :invalid-message="$t(error.php_timezone)"
-                    :disabled="stillLoading"
-                    class="mg-bottom maxwidth"
-                    ref="php_timezone"
-                  />
-                  <NsSlider
-                    :label="$t('settings.fpm_pm_max_children')"
-                    min="1"
-                    max="100"
-                    step="1"
-                    minLabel=""
-                    maxLabel=""
-                    v-model="fpmPmMaxChildren"
-                    :invalidMessage="$t(error.fpm_pm_max_children)"
-                    :key="'fpm_pm_max_children-' + error.fpm_pm_max_children"
-                    :disabled="stillLoading"
-                    class="mg-bottom"
-                    ref="fpm_pm_max_children"
-                  />
-
-                  <!-- user domain -->
-                  <h4 class="mg-bottom-md mg-top">
-                    {{ $t("settings.user_domain_title") }}
-                  </h4>
-                  <NsInlineNotification
-                    v-if="
-                      !loading.getConfiguration && !userDomainOptions.length
-                    "
-                    kind="info"
-                    :title="$t('settings.no_user_domain_title')"
-                    :description="$t('settings.no_user_domain_description')"
-                    :actionLabel="$t('settings.go_to_domains')"
-                    @action="goToDomains"
-                    :showCloseButton="false"
-                  />
-                  <template v-else>
-                    <NsToggle
-                      value="ldapEnabled"
-                      :label="$t('settings.ldap_credentials')"
-                      v-model="isLdapEnabled"
-                      :disabled="stillLoading"
-                      class="mg-bottom"
+        <!-- novalidate: the browser check would stop Save before the bar shows the refused fields -->
+        <cv-form
+          novalidate
+          @submit.prevent="configureModule"
+          @mousedown.capture="markPointerPress"
+          @focusin="keepFocusClear"
+          :class="[
+            'settings-form',
+            { 'save-failed': error.configureModule || isSaveRefused },
+          ]"
+        >
+          <cv-tile light class="settings-section">
+            <div class="section-intro">
+              <h3>{{ $t("settings.web_access") }}</h3>
+              <p>{{ $t("settings.web_access_description") }}</p>
+            </div>
+            <div class="section-body">
+              <NsTextInput
+                :label="$t('settings.host')"
+                placeholder="www.example.org"
+                v-model.trim="host"
+                class="mg-bottom maxwidth"
+                :invalid-message="$t(error.host)"
+                :disabled="stillLoading"
+                ref="host"
+              />
+              <NsToggle
+                value="letsEncrypt"
+                :label="core.$t('apps_lets_encrypt.request_https_certificate')"
+                v-model="isLetsEncryptEnabled"
+                :disabled="stillLoading"
+                class="mg-bottom"
+                ref="lets_encrypt"
+              >
+                <template #tooltip>
+                  <div class="mg-bottom-sm">
+                    {{ core.$t("apps_lets_encrypt.lets_encrypt_tips") }}
+                  </div>
+                  <div class="mg-bottom-sm">
+                    <cv-link @click="goToCertificates">
+                      {{ core.$t("apps_lets_encrypt.go_to_tls_certificates") }}
+                    </cv-link>
+                  </div>
+                </template>
+                <template slot="text-left">{{
+                  $t("settings.disabled")
+                }}</template>
+                <template slot="text-right">{{
+                  $t("settings.enabled")
+                }}</template>
+              </NsToggle>
+              <NsInlineNotification
+                v-if="isLetsEncryptCurrentlyEnabled && !isLetsEncryptEnabled"
+                kind="warning"
+                :title="
+                  core.$t('apps_lets_encrypt.lets_encrypt_disabled_warning')
+                "
+                :description="
+                  core.$t(
+                    'apps_lets_encrypt.lets_encrypt_disabled_warning_description',
+                    {
+                      node: status.node_ui_name
+                        ? status.node_ui_name
+                        : status.node,
+                    }
+                  )
+                "
+                :showCloseButton="false"
+                class="maxwidth"
+              />
+              <NsInlineNotification
+                v-if="validationErrorDetails.length"
+                kind="error"
+                :title="core.$t('apps_lets_encrypt.cannot_obtain_certificate')"
+                :showCloseButton="false"
+                class="maxwidth"
+                ref="certificateError"
+              >
+                <template #description>
+                  <div class="flex flex-col gap-2">
+                    <div
+                      v-for="(detail, index) in validationErrorDetails"
+                      :key="index"
                     >
-                      <template #tooltip>
-                        {{ $t("settings.ldap_credentials_tooltip") }}
-                      </template>
-                      <template slot="text-left">{{
-                        $t("settings.disabled")
-                      }}</template>
-                      <template slot="text-right">{{
-                        $t("settings.enabled")
-                      }}</template>
-                    </NsToggle>
-                    <NsComboBox
-                      v-if="isLdapEnabled"
-                      v-model="userDomain"
-                      :title="$t('settings.user_domain')"
-                      :label="$t('settings.choose_user_domain')"
-                      :options="userDomainOptions"
-                      :autoFilter="true"
-                      :autoHighlight="true"
-                      :invalid-message="$t(error.user_domain)"
-                      :disabled="stillLoading"
-                      class="mg-bottom maxwidth"
-                      ref="user_domain"
-                    />
-                  </template>
-
-                  <!-- mail -->
-                  <h4 class="mg-bottom-md mg-top">{{ $t("settings.mail") }}</h4>
-                  <NsInlineNotification
-                    v-if="!loading.getConfiguration && smarthost.enabled"
-                    kind="info"
-                    :title="$t('settings.smarthost_enabled_title')"
-                    :description="
-                      $t('settings.smarthost_enabled_description', {
-                        host: smarthost.host,
-                      })
-                    "
-                    :showCloseButton="false"
-                  />
-                  <NsTextInput
-                    :label="$t('settings.mail_from')"
-                    :placeholder="mailFromPlaceholder"
-                    v-model.trim="mailFrom"
-                    :helper-text="$t('settings.mail_from_helper')"
-                    :invalid-message="$t(error.mail_from)"
-                    :disabled="stillLoading"
-                    class="mg-bottom maxwidth"
-                    ref="mail_from"
-                  />
-
-                  <!-- custom files -->
-                  <h4 class="mg-bottom-md mg-top">
-                    {{ $t("settings.custom_files") }}
-                  </h4>
-                  <NsInlineNotification
-                    kind="info"
-                    :title="$t('settings.custom_files_title')"
-                    :description="
-                      $t('settings.custom_files_description', {
-                        instance: instanceName,
-                      })
-                    "
-                    :showCloseButton="false"
-                  />
-                  <!-- file permissions -->
-                  <h4 class="mg-bottom-md mg-top">
-                    {{ $t("settings.file_permissions") }}
-                  </h4>
-                  <p class="mg-bottom">
-                    {{ $t("settings.file_permissions_description") }}
-                  </p>
+                      {{ detail }}
+                    </div>
+                  </div>
+                </template>
+              </NsInlineNotification>
+            </div>
+          </cv-tile>
+          <cv-tile light class="settings-section">
+            <div class="section-intro">
+              <h3>{{ $t("settings.web_server") }}</h3>
+              <p>{{ $t("settings.web_server_description") }}</p>
+            </div>
+            <div class="section-body">
+              <NsTextInput
+                :label="$t('settings.document_root')"
+                placeholder="public"
+                v-model.trim="documentRoot"
+                :helper-text="$t('settings.document_root_helper')"
+                :invalid-message="$t(error.document_root)"
+                :disabled="stillLoading"
+                class="mg-bottom maxwidth"
+                ref="document_root"
+              />
+              <NsComboBox
+                v-model="nginxPreset"
+                :title="$t('settings.nginx_preset')"
+                :label="$t('settings.choose_nginx_preset')"
+                :options="nginxPresetOptions"
+                :autoFilter="true"
+                :autoHighlight="true"
+                :invalid-message="$t(error.nginx_preset)"
+                :helper-text="$t('settings.nginx_preset_helper')"
+                :disabled="stillLoading"
+                class="mg-bottom maxwidth"
+                ref="nginx_preset"
+              />
+            </div>
+          </cv-tile>
+          <cv-tile light class="settings-section">
+            <div class="section-intro">
+              <h3>{{ $t("settings.php") }}</h3>
+              <p>{{ $t("settings.php_description") }}</p>
+            </div>
+            <div class="section-body">
+              <NsComboBox
+                v-model="phpVersion"
+                :title="$t('settings.php_version')"
+                :label="$t('settings.choose_php_version')"
+                :options="phpVersionOptions"
+                :autoFilter="true"
+                :autoHighlight="true"
+                :invalid-message="$t(error.php_version)"
+                :disabled="stillLoading"
+                class="mg-bottom maxwidth"
+                ref="php_version"
+              />
+              <h4 class="mg-bottom-md mg-top">
+                {{ $t("settings.php_tuning") }}
+              </h4>
+              <!-- NsSlider reads invalidMessage only when it renders: the key re-renders it on a new error -->
+              <NsSlider
+                :label="$t('settings.php_memory_limit')"
+                min="128"
+                max="4096"
+                step="1"
+                minLabel=""
+                maxLabel=""
+                v-model="phpMemoryLimitMib"
+                :unitLabel="$t('settings.unit_mib')"
+                :invalidMessage="$t(error.php_memory_limit)"
+                :key="'php_memory_limit-' + error.php_memory_limit"
+                :disabled="stillLoading"
+                class="mg-bottom"
+                ref="php_memory_limit"
+              />
+              <NsSlider
+                :label="$t('settings.php_upload_max_filesize')"
+                min="2"
+                max="2048"
+                step="1"
+                minLabel=""
+                maxLabel=""
+                v-model="phpUploadMaxFilesizeMib"
+                :unitLabel="$t('settings.unit_mib')"
+                :invalidMessage="$t(error.php_upload_max_filesize)"
+                :key="
+                  'php_upload_max_filesize-' + error.php_upload_max_filesize
+                "
+                :disabled="stillLoading"
+                class="mg-bottom"
+                ref="php_upload_max_filesize"
+              />
+              <NsSlider
+                :label="$t('settings.php_max_execution_time')"
+                min="1"
+                max="3600"
+                step="1"
+                minLabel=""
+                maxLabel=""
+                v-model="phpMaxExecutionTime"
+                :unitLabel="$t('settings.unit_seconds')"
+                :showUnlimited="true"
+                :isUnlimited="isExecutionTimeUnlimited"
+                :unlimitedLabel="$t('settings.unlimited')"
+                :limitedLabel="$t('settings.limited')"
+                @unlimited="isExecutionTimeUnlimited = $event"
+                :invalidMessage="$t(error.php_max_execution_time)"
+                :key="'php_max_execution_time-' + error.php_max_execution_time"
+                :disabled="stillLoading"
+                class="mg-bottom"
+                ref="php_max_execution_time"
+              />
+              <NsComboBox
+                v-model="phpTimezone"
+                :title="$t('settings.php_timezone')"
+                :label="$t('settings.choose_php_timezone')"
+                :options="timezoneOptions"
+                :autoFilter="true"
+                :autoHighlight="true"
+                :invalid-message="$t(error.php_timezone)"
+                :disabled="stillLoading"
+                class="mg-bottom maxwidth"
+                ref="php_timezone"
+              />
+              <NsSlider
+                :label="$t('settings.fpm_pm_max_children')"
+                min="1"
+                max="100"
+                step="1"
+                minLabel=""
+                maxLabel=""
+                v-model="fpmPmMaxChildren"
+                :invalidMessage="$t(error.fpm_pm_max_children)"
+                :key="'fpm_pm_max_children-' + error.fpm_pm_max_children"
+                :disabled="stillLoading"
+                class="mg-bottom"
+                ref="fpm_pm_max_children"
+              />
+            </div>
+          </cv-tile>
+          <cv-tile light class="settings-section">
+            <div class="section-intro">
+              <h3>{{ $t("settings.database") }}</h3>
+              <p>{{ $t("settings.database_description") }}</p>
+            </div>
+            <div class="section-body">
+              <NsTextInput
+                :label="$t('settings.db_name')"
+                placeholder="app"
+                v-model.trim="dbName"
+                :helper-text="$t('settings.db_name_helper')"
+                :invalid-message="$t(error.db_name)"
+                :disabled="stillLoading || isDbPasswordSet"
+                class="mg-bottom maxwidth"
+                ref="db_name"
+              />
+              <NsTextInput
+                :label="$t('settings.db_user')"
+                placeholder="app"
+                v-model.trim="dbUser"
+                :helper-text="$t('settings.db_user_helper')"
+                :invalid-message="$t(error.db_user)"
+                :disabled="stillLoading || isDbPasswordSet"
+                class="mg-bottom maxwidth"
+                ref="db_user"
+              />
+              <div
+                v-if="isDbPasswordSet && !isChangeDbPassword"
+                class="mg-bottom"
+              >
+                <div class="bx--label">{{ $t("settings.db_password") }}</div>
+                <div class="password-row">
+                  <span aria-hidden="true">••••••••</span>
                   <NsButton
                     type="button"
-                    kind="tertiary"
-                    :icon="Reset20"
-                    :disabled="stillLoading || !isDbPasswordSet"
-                    @click="isShownResetPermissionsModal = true"
-                    >{{ $t("settings.reset_permissions") }}</NsButton
+                    kind="ghost"
+                    :icon="Password20"
+                    :disabled="stillLoading"
+                    @click="startDbPasswordChange"
+                    >{{ $t("settings.change_db_password") }}</NsButton
                   >
-                </template>
-              </cv-accordion-item>
-            </cv-accordion>
+                </div>
+              </div>
+              <template v-if="isDbPasswordActive">
+                <NsPasswordInput
+                  key="dbPassword"
+                  v-model="dbPassword"
+                  :newPasswordLabel="$t('settings.db_password')"
+                  :confirmPasswordLabel="$t('settings.db_password_confirm')"
+                  :newPasswordInvalidMessage="$t(error.db_password)"
+                  :confirmPasswordInvalidMessage="$t(error.db_password_confirm)"
+                  :passwordHideLabel="core.$t('password.hide_password')"
+                  :passwordShowLabel="core.$t('password.show_password')"
+                  :lengthLabel="core.$t('password.long_enough')"
+                  :lowercaseLabel="core.$t('password.lowercase_letter')"
+                  :uppercaseLabel="core.$t('password.uppercase_letter')"
+                  :numberLabel="core.$t('password.number')"
+                  :symbolLabel="core.$t('password.symbol')"
+                  :equalLabel="core.$t('password.equal')"
+                  :focus="focusDbPasswordField"
+                  :minLength="8"
+                  :disabled="stillLoading"
+                  @passwordValidation="onDbPasswordValidation"
+                  class="mg-bottom maxwidth"
+                />
+                <NsButton
+                  v-if="isDbPasswordSet"
+                  type="button"
+                  kind="ghost"
+                  :disabled="stillLoading"
+                  @click="isChangeDbPassword = false"
+                  class="mg-bottom"
+                  >{{ $t("settings.cancel_password_change") }}</NsButton
+                >
+              </template>
+            </div>
+          </cv-tile>
+          <cv-tile light class="settings-section">
+            <div class="section-intro">
+              <h3>{{ $t("settings.admin_account") }}</h3>
+              <p>{{ $t("settings.admin_account_info_description") }}</p>
+            </div>
+            <div class="section-body">
+              <div
+                v-if="isAdminPasswordSet && !isChangeAdminPassword"
+                class="mg-bottom"
+              >
+                <div class="bx--label">{{ $t("settings.admin_password") }}</div>
+                <div class="password-row">
+                  <span aria-hidden="true">••••••••</span>
+                  <NsButton
+                    type="button"
+                    kind="ghost"
+                    :icon="Password20"
+                    :disabled="stillLoading"
+                    @click="startAdminPasswordChange"
+                    >{{ $t("settings.change_admin_password") }}</NsButton
+                  >
+                </div>
+              </div>
+              <template v-if="isAdminPasswordActive">
+                <NsPasswordInput
+                  key="adminPassword"
+                  v-model="adminPassword"
+                  :newPasswordLabel="$t('settings.admin_password')"
+                  :confirmPasswordLabel="$t('settings.admin_password_confirm')"
+                  :newPasswordInvalidMessage="$t(error.admin_password)"
+                  :confirmPasswordInvalidMessage="
+                    $t(error.admin_password_confirm)
+                  "
+                  :passwordHideLabel="core.$t('password.hide_password')"
+                  :passwordShowLabel="core.$t('password.show_password')"
+                  :lengthLabel="core.$t('password.long_enough')"
+                  :lowercaseLabel="core.$t('password.lowercase_letter')"
+                  :uppercaseLabel="core.$t('password.uppercase_letter')"
+                  :numberLabel="core.$t('password.number')"
+                  :symbolLabel="core.$t('password.symbol')"
+                  :equalLabel="core.$t('password.equal')"
+                  :focus="focusAdminPasswordField"
+                  :minLength="8"
+                  :disabled="stillLoading"
+                  @passwordValidation="onAdminPasswordValidation"
+                  class="mg-bottom maxwidth"
+                />
+                <NsButton
+                  v-if="isAdminPasswordSet"
+                  type="button"
+                  kind="ghost"
+                  :disabled="stillLoading"
+                  @click="isChangeAdminPassword = false"
+                  class="mg-bottom"
+                  >{{ $t("settings.cancel_password_change") }}</NsButton
+                >
+              </template>
+              <div class="mg-bottom maxwidth">
+                <NsToggle
+                  value="phpmyadminEnabled"
+                  :label="$t('settings.phpmyadmin')"
+                  v-model="isPhpmyadminEnabled"
+                  :disabled="stillLoading"
+                  :formItem="false"
+                >
+                  <template slot="text-left">{{
+                    $t("settings.disabled")
+                  }}</template>
+                  <template slot="text-right">{{
+                    $t("settings.enabled")
+                  }}</template>
+                </NsToggle>
+                <div class="bx--form__helper-text">
+                  {{ $t("settings.phpmyadmin_tooltip") }}
+                </div>
+              </div>
+            </div>
+          </cv-tile>
+          <cv-tile light class="settings-section">
+            <div class="section-intro">
+              <h3>{{ $t("settings.user_domain_title") }}</h3>
+              <p>{{ $t("settings.user_domain_description") }}</p>
+            </div>
+            <div class="section-body">
+              <NsInlineNotification
+                v-if="isConfigLoaded && !userDomainOptions.length"
+                kind="info"
+                :title="$t('settings.no_user_domain_title')"
+                :description="$t('settings.no_user_domain_description')"
+                :actionLabel="$t('settings.go_to_domains')"
+                @action="goToDomains"
+                :showCloseButton="false"
+                class="maxwidth"
+              />
+              <template v-else>
+                <div class="mg-bottom maxwidth">
+                  <NsToggle
+                    value="ldapEnabled"
+                    :label="$t('settings.ldap_credentials')"
+                    v-model="isLdapEnabled"
+                    :disabled="stillLoading"
+                    :formItem="false"
+                  >
+                    <template slot="text-left">{{
+                      $t("settings.disabled")
+                    }}</template>
+                    <template slot="text-right">{{
+                      $t("settings.enabled")
+                    }}</template>
+                  </NsToggle>
+                  <div class="bx--form__helper-text">
+                    {{ $t("settings.ldap_credentials_tooltip") }}
+                  </div>
+                </div>
+                <NsComboBox
+                  v-if="isLdapEnabled"
+                  v-model="userDomain"
+                  :title="$t('settings.user_domain')"
+                  :label="$t('settings.choose_user_domain')"
+                  :options="userDomainOptions"
+                  :autoFilter="true"
+                  :autoHighlight="true"
+                  :invalid-message="$t(error.user_domain)"
+                  :disabled="stillLoading"
+                  class="mg-bottom maxwidth"
+                  ref="user_domain"
+                />
+              </template>
+            </div>
+          </cv-tile>
+          <cv-tile light class="settings-section">
+            <div class="section-intro">
+              <h3>{{ $t("settings.mail") }}</h3>
+              <p>{{ $t("settings.mail_description") }}</p>
+            </div>
+            <div class="section-body">
+              <NsTextInput
+                :label="$t('settings.mail_from')"
+                :placeholder="mailFromPlaceholder"
+                v-model.trim="mailFrom"
+                :helper-text="mailFromHelper"
+                :invalid-message="$t(error.mail_from)"
+                :disabled="stillLoading"
+                class="mg-bottom maxwidth"
+                ref="mail_from"
+              />
+              <NsInlineNotification
+                v-if="isConfigLoaded && !smarthost.enabled"
+                kind="warning"
+                :title="$t('settings.smarthost_disabled_title')"
+                :description="$t('settings.smarthost_disabled_description')"
+                :actionLabel="$t('settings.go_to_smarthost')"
+                @action="goToSmarthost"
+                :showCloseButton="false"
+                class="maxwidth"
+              />
+            </div>
+          </cv-tile>
+          <cv-tile light class="settings-section">
+            <div class="section-intro">
+              <h3>{{ $t("settings.site_files") }}</h3>
+              <p>{{ $t("settings.site_files_description") }}</p>
+            </div>
+            <div class="section-body">
+              <h4 class="mg-bottom-md">{{ $t("settings.custom_files") }}</h4>
+              <p class="mg-bottom maxwidth custom-files">
+                {{
+                  $t("settings.custom_files_description", {
+                    instance: instanceName,
+                  })
+                }}
+              </p>
+              <h4 class="mg-bottom-md mg-top">
+                {{ $t("settings.file_permissions") }}
+              </h4>
+              <p class="mg-bottom maxwidth">
+                {{ $t("settings.file_permissions_description") }}
+              </p>
+              <NsButton
+                type="button"
+                kind="tertiary"
+                :icon="Reset20"
+                :disabled="stillLoading || !isDbPasswordSet"
+                @click="isShownResetPermissionsModal = true"
+                >{{ $t("settings.reset_permissions") }}</NsButton
+              >
+            </div>
+          </cv-tile>
+          <!-- Sticky stops at its parent: keep the bar a child of the form -->
+          <div ref="saveBar" class="save-bar">
+            <NsInlineNotification
+              v-if="isSaveRefused"
+              kind="error"
+              :title="$t('error.validation_error')"
+              :description="refusedFields.join(', ')"
+              :showCloseButton="false"
+              class="save-error"
+            />
             <NsInlineNotification
               v-if="error.configureModule"
               kind="error"
               :title="$t('action.configure-module')"
               :description="error.configureModule"
               :showCloseButton="false"
+              class="save-error"
             />
-            <NsInlineNotification
-              v-if="error.getStatus"
-              kind="error"
-              :title="$t('action.get-status')"
-              :description="error.getStatus"
-              :showCloseButton="false"
-            />
-            <NsInlineNotification
-              v-if="validationErrorDetails.length"
-              kind="error"
-              :title="core.$t('apps_lets_encrypt.cannot_obtain_certificate')"
-              :showCloseButton="false"
-            >
-              <template #description>
-                <div class="flex flex-col gap-2">
-                  <div
-                    v-for="(detail, index) in validationErrorDetails"
-                    :key="index"
-                  >
-                    {{ detail }}
-                  </div>
-                </div>
-              </template>
-            </NsInlineNotification>
             <NsButton
               kind="primary"
               :icon="Save20"
               :loading="loading.configureModule"
-              :disabled="stillLoading"
+              :disabled="stillLoading || !isConfigLoaded"
               >{{ $t("settings.save") }}</NsButton
             >
-          </cv-form>
-        </cv-tile>
+          </div>
+        </cv-form>
       </cv-column>
     </cv-row>
     <ResetPermissionsModal
@@ -534,19 +589,28 @@ function sizeToMib(size) {
   return Math.max(1, Math.ceil(parseInt(size, 10) * factor));
 }
 const NAME_PATTERN = /^[A-Za-z0-9_]+$/;
-// fields shown in the Advanced section
-const ADVANCED_FIELDS = [
-  "document_root",
-  "nginx_preset",
-  "php_memory_limit",
-  "php_upload_max_filesize",
-  "php_max_execution_time",
-  "php_timezone",
-  "fpm_pm_max_children",
-  "user_domain",
-  "mail_from",
-];
 const RESERVED_USERS = ["root", "admin", "mysql", "mariadb.sys", "healthcheck"];
+// The fields that can be refused, in the order of the page, with their label
+const FIELD_LABELS = {
+  host: "settings.host",
+  lets_encrypt: "apps_lets_encrypt.request_https_certificate",
+  document_root: "settings.document_root",
+  nginx_preset: "settings.nginx_preset",
+  php_version: "settings.php_version",
+  php_memory_limit: "settings.php_memory_limit",
+  php_upload_max_filesize: "settings.php_upload_max_filesize",
+  php_max_execution_time: "settings.php_max_execution_time",
+  php_timezone: "settings.php_timezone",
+  fpm_pm_max_children: "settings.fpm_pm_max_children",
+  db_name: "settings.db_name",
+  db_user: "settings.db_user",
+  db_password: "settings.db_password",
+  db_password_confirm: "settings.db_password_confirm",
+  admin_password: "settings.admin_password",
+  admin_password_confirm: "settings.admin_password_confirm",
+  user_domain: "settings.user_domain",
+  mail_from: "settings.mail_from",
+};
 
 export default {
   name: "Settings",
@@ -571,7 +635,10 @@ export default {
       status: {},
       validationErrorDetails: [],
       urlCheckInterval: null,
-      toggleAccordion: [false],
+      isConfigLoaded: false,
+      isSaveRefused: false,
+      refusedFields: [],
+      pointerPress: false,
       host: "",
       configuredHost: "",
       isLetsEncryptEnabled: false,
@@ -639,11 +706,8 @@ export default {
   computed: {
     ...mapState(["instanceName", "core", "appName"]),
     stillLoading() {
-      return (
-        this.loading.getConfiguration ||
-        this.loading.configureModule ||
-        this.loading.getStatus
-      );
+      // Not getStatus: a disabled NsSlider drops the value set by the configuration
+      return this.loading.getConfiguration || this.loading.configureModule;
     },
     isDbPasswordActive() {
       // before the configuration loads every instance looks unconfigured
@@ -692,13 +756,14 @@ export default {
       }));
     },
     phpVersionOptions() {
+      const notes = { 8.6: "php_experimental", 8.2: "php_obsolete" };
       return PHP_VERSIONS.map((value) => ({
         name: value,
         label:
           "PHP " +
           value +
-          (value === "8.6"
-            ? " (" + this.$t("settings.php_experimental") + ")"
+          (notes[value]
+            ? " (" + this.$t("settings." + notes[value]) + ")"
             : ""),
         value,
       }));
@@ -712,6 +777,14 @@ export default {
     },
     mailFromPlaceholder() {
       return "noreply@" + (this.host || "www.example.org");
+    },
+    mailFromHelper() {
+      if (!this.loading.getConfiguration && this.smarthost.enabled) {
+        return this.$t("settings.mail_from_helper_smarthost", {
+          host: this.smarthost.host,
+        });
+      }
+      return this.$t("settings.mail_from_helper");
     },
   },
   watch: {
@@ -757,6 +830,18 @@ export default {
     },
     goToDomains() {
       this.core.$router.push("/domains");
+    },
+    startDbPasswordChange() {
+      this.isChangeDbPassword = true;
+      this.$nextTick(() => {
+        this.focusDbPasswordField = { element: "newPassword" };
+      });
+    },
+    startAdminPasswordChange() {
+      this.isChangeAdminPassword = true;
+      this.$nextTick(() => {
+        this.focusAdminPasswordField = { element: "newPassword" };
+      });
     },
     onDbPasswordValidation(validation) {
       this.dbPasswordValidation = validation;
@@ -806,6 +891,7 @@ export default {
     },
     async getConfiguration() {
       this.loading.getConfiguration = true;
+      this.isConfigLoaded = false;
       this.error.getConfiguration = "";
       const taskAction = "get-configuration";
       const eventId = this.getUuid();
@@ -875,8 +961,12 @@ export default {
       this.dbPassword = "";
       this.adminPassword = "";
 
+      this.isConfigLoaded = true;
       this.loading.getConfiguration = false;
-      this.focusElement("host");
+      // A reload after a save must not jump back to the top of the page
+      if (!config.host) {
+        this.focusElement("host");
+      }
     },
     isStrongPassword(v) {
       return (
@@ -891,17 +981,13 @@ export default {
     validateConfigureModule() {
       this.clearErrors(this);
       this.validationErrorDetails = [];
-      let isValidationOk = true;
+      this.isSaveRefused = false;
+      this.refusedFields = [];
+      const refused = [];
 
-      const fail = (field, message, focus = true) => {
+      const fail = (field, message) => {
         this.error[field] = message;
-        if (ADVANCED_FIELDS.includes(field)) {
-          this.toggleAccordion = [true];
-        }
-        if (isValidationOk && focus) {
-          this.focusElement(field);
-        }
-        isValidationOk = false;
+        refused.push(field);
       };
 
       if (!this.host) {
@@ -967,82 +1053,169 @@ export default {
       ) {
         fail("db_user", "settings.db_user_invalid");
       }
-      for (const [prefix, active, password, validation, focusField] of [
+      for (const [prefix, active, password, validation] of [
         [
           "db",
           this.isDbPasswordActive,
           this.dbPassword,
           this.dbPasswordValidation,
-          "focusDbPasswordField",
         ],
         [
           "admin",
           this.isAdminPasswordActive,
           this.adminPassword,
           this.adminPasswordValidation,
-          "focusAdminPasswordField",
         ],
       ]) {
         if (!active) {
           continue;
         }
         if (!password) {
-          fail(
-            `${prefix}_password`,
-            `settings.${prefix}_password_required`,
-            false
-          );
-          this[focusField] = { element: "newPassword" };
+          fail(`${prefix}_password`, `settings.${prefix}_password_required`);
         } else if (!this.isStrongPassword(validation)) {
-          fail(
-            `${prefix}_password`,
-            `settings.${prefix}_password_too_weak`,
-            false
-          );
-          this[focusField] = { element: "newPassword" };
+          fail(`${prefix}_password`, `settings.${prefix}_password_too_weak`);
         } else if (!validation.isEqualOk) {
           fail(
             `${prefix}_password_confirm`,
-            `settings.${prefix}_password_mismatch`,
-            false
+            `settings.${prefix}_password_mismatch`
           );
-          this[focusField] = { element: "confirmPassword" };
         }
       }
       if (this.isLdapEnabled && !this.userDomain) {
         fail("user_domain", "common.required");
       }
-      return isValidationOk;
+      if (!refused.length) {
+        return true;
+      }
+      this.showRefusedFields(refused);
+      return false;
     },
     configureModuleValidationFailed(validationErrors) {
       this.loading.configureModule = false;
-      let focusAlreadySet = false;
+      const refused = [];
+      const others = [];
       for (const validationError of validationErrors) {
-        const param = validationError.parameter;
         if (validationError.details) {
+          // Only the certificate request has details, shown under its switch
           this.validationErrorDetails = validationError.details
             .split("\n")
             .filter((detail) => detail.trim() !== "");
+          refused.push("lets_encrypt");
+          continue;
+        }
+        const param = validationError.parameter;
+        let message = "settings." + validationError.error;
+        if (param === "mail_from") {
+          // The schema reports several codes for one wrong address
+          message = "settings.mail_from_format";
+        } else if (!this.$te(message)) {
+          message = "error.validation_error";
+        }
+        if (this.hasErrorPlace(param)) {
+          this.error[param] = message;
+          refused.push(param);
+        } else if (FIELD_LABELS[param]) {
+          others.push(`${this.fieldLabel(param)}: ${this.$t(message)}`);
         } else {
-          this.error[param] = this.$t("settings." + validationError.error);
-          if (ADVANCED_FIELDS.includes(param)) {
-            this.toggleAccordion = [true];
-          }
-          if (!focusAlreadySet) {
-            if (param === "db_password") {
-              this.focusDbPasswordField = { element: "newPassword" };
-            } else if (param === "admin_password") {
-              this.focusAdminPasswordField = { element: "newPassword" };
-            } else {
-              this.focusElement(param);
-            }
-            focusAlreadySet = true;
+          others.push(this.$t(message));
+        }
+      }
+      this.showRefusedFields(refused, others);
+    },
+    // Whether the page can show a message next to this field right now
+    hasErrorPlace(name) {
+      if (name === "lets_encrypt") {
+        return false;
+      }
+      if (name.startsWith("db_password")) {
+        return this.isDbPasswordActive;
+      }
+      if (name.startsWith("admin_password")) {
+        return this.isAdminPasswordActive;
+      }
+      if (name === "user_domain") {
+        return this.isLdapEnabled && this.userDomainOptions.length > 0;
+      }
+      return name in FIELD_LABELS;
+    },
+    fieldLabel(name) {
+      const key = FIELD_LABELS[name];
+      return name === "lets_encrypt" ? this.core.$t(key) : this.$t(key);
+    },
+    // Name the refused fields in the bar: they can be out of the screen
+    showRefusedFields(names, others = []) {
+      const refused = Object.keys(FIELD_LABELS).filter((name) =>
+        names.includes(name)
+      );
+      this.isSaveRefused = true;
+      this.refusedFields = refused.map(this.fieldLabel).concat(others);
+      if (refused.length) {
+        this.goToField(refused[0]);
+      }
+    },
+    goToField(name) {
+      // Not nextTick: some components render their message one update later
+      setTimeout(() => {
+        if (name === "lets_encrypt") {
+          this.$refs.certificateError.$el.scrollIntoView({ block: "center" });
+        } else if (name.startsWith("db_password")) {
+          this.focusDbPasswordField = { element: this.passwordElement(name) };
+        } else if (name.startsWith("admin_password")) {
+          this.focusAdminPasswordField = {
+            element: this.passwordElement(name),
+          };
+        } else {
+          const component = this.$refs[name];
+          component.focus();
+          if (component.$el.contains(document.activeElement)) {
+            // An already focused field gets no focus event
+            this.showAboveSaveBar(document.activeElement);
+          } else {
+            // A locked field cannot take the focus
+            component.$el.scrollIntoView({ block: "center" });
           }
         }
+      });
+    },
+    passwordElement(name) {
+      return name.endsWith("_confirm") ? "confirmPassword" : "newPassword";
+    },
+    // The focus of a press comes in the same task as its mouse down
+    markPointerPress(event) {
+      // A tap on Save must not stop the scroll to the refused field
+      if (this.$refs.saveBar.contains(event.target)) {
+        return;
+      }
+      this.pointerPress = true;
+      setTimeout(() => {
+        this.pointerPress = false;
+      }, 0);
+    },
+    // The browser takes a field under the bar as visible and does not scroll to it.
+    // A press must not scroll: the page would move before the release and the click would be lost
+    keepFocusClear(event) {
+      const bar = this.$refs.saveBar;
+      if (this.pointerPress || !bar || bar.contains(event.target)) {
+        return;
+      }
+      this.showAboveSaveBar(event.target);
+    },
+    showAboveSaveBar(field) {
+      // The error text under the field needs about 4rem
+      const bottom = field.getBoundingClientRect().bottom + 64;
+      if (bottom <= this.$refs.saveBar.getBoundingClientRect().top) {
+        return;
+      }
+      // Unlike the focus itself, this honours scroll-margin-bottom
+      field.scrollIntoView({ block: "nearest" });
+      // A field taller than the free space keeps its top in view
+      if (field.getBoundingClientRect().top < 0) {
+        field.scrollIntoView({ block: "start" });
       }
     },
     async configureModule() {
-      if (!this.validateConfigureModule()) {
+      // Without the configuration a save would write the default values
+      if (!this.isConfigLoaded || !this.validateConfigureModule()) {
         return;
       }
 
@@ -1138,5 +1311,123 @@ export default {
 
 .maxwidth {
   max-width: 38rem;
+}
+
+.settings-form {
+  margin-bottom: 0;
+}
+
+.settings-section {
+  display: flex;
+  gap: $spacing-09;
+  margin-bottom: $spacing-07;
+  padding: $spacing-07;
+}
+
+.section-intro {
+  // Same width in every tile: a long title wraps instead of widening the column
+  flex: 0 0 15rem;
+  min-width: 0;
+  overflow-wrap: break-word;
+  hyphens: auto;
+
+  h3 {
+    margin-bottom: $spacing-03;
+  }
+
+  p {
+    color: $text-02;
+  }
+}
+
+.section-body {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+// File paths are long words
+.custom-files {
+  overflow-wrap: anywhere;
+}
+
+.password-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-05;
+}
+
+// Sticky stops at its parent, so the bar is a direct child of the form
+.save-bar {
+  position: sticky;
+  bottom: 0;
+  // over the slider thumbs (3), under the tooltips (6000) and list menus (9100)
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: $spacing-05;
+  padding: $spacing-05 $spacing-07;
+  background-color: $ui-02;
+  border-top: 1px solid $ui-03;
+}
+
+.save-bar .save-error {
+  flex: 1 1 20rem;
+  max-width: none;
+  // The notification style has a bottom margin of its own
+  margin: 0;
+}
+
+// Carbon gives a notification 18rem at least: too wide for a phone
+.settings-form ::v-deep .bx--inline-notification {
+  min-width: 0;
+}
+
+.settings-form ::v-deep .password-meter {
+  flex-wrap: wrap;
+}
+
+// Without it the browser sees a field under the bar as visible and does not scroll
+.settings-form ::v-deep * {
+  scroll-margin-bottom: 10rem;
+}
+
+// The bar is higher on a phone while the error shows
+.settings-form.save-failed ::v-deep * {
+  scroll-margin-bottom: 17rem;
+}
+
+.settings-form .save-bar ::v-deep * {
+  scroll-margin-bottom: 0;
+}
+
+@media (max-width: 55.98rem) {
+  .settings-section {
+    gap: $spacing-07;
+    padding: $spacing-06;
+  }
+
+  .section-intro {
+    flex-basis: 10rem;
+  }
+}
+
+@media (max-width: 41.98rem) {
+  .settings-section {
+    flex-direction: column;
+    gap: $spacing-05;
+    padding: $spacing-05;
+  }
+
+  .section-intro,
+  .section-body {
+    flex: none;
+  }
+
+  .save-bar {
+    padding: $spacing-05;
+  }
 }
 </style>

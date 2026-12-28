@@ -23,9 +23,9 @@ each with its own host name.
 **Status** shows the services, the images, the volumes, the link to the site and the link to
 phpMyAdmin. It also shows the running versions of nginx, PHP, MariaDB and phpMyAdmin.
 
-**Settings** holds the host name, Let's Encrypt, the PHP version and the passwords. Under
-**Advanced**: the document root, the nginx preset, the PHP limits, phpMyAdmin, the user domain,
-the mail sender and **Reset permissions**.
+**Settings** holds the host name, Let's Encrypt, the document root, the nginx preset, the PHP
+version and limits, the database, the passwords, phpMyAdmin, the user domain, the mail sender and
+**Reset permissions**. A refused certificate stops the save: no setting changes.
 
 **About** shows the module version.
 

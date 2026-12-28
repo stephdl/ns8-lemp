@@ -58,7 +58,7 @@ A static file at `600` answers 403: nginx cannot read it.
 
 A shell opened without `-u www-data` runs as root, and the files it creates belong to root. To fix
 the owner and the modes of the whole site, ask for **Reset permissions** in Settings, under
-Advanced, or run:
+Site files, or run:
 
 ```sh
 api-cli run module/lemp1/reset-permissions
@@ -90,7 +90,7 @@ mariadb -h "$LEMP_DB_HOST" -u "$LEMP_DB_USER" -p"$LEMP_DB_PASSWORD" "$LEMP_DB_NA
 
 ## WordPress
 
-1. Ask your administrator to set the nginx preset to **WordPress**, in Settings under Advanced.
+1. Ask your administrator to set the nginx preset to **WordPress**, in Settings under Web server.
 
 2. Open a shell as `www-data` and download WordPress:
 
