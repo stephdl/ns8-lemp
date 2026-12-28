@@ -706,11 +706,8 @@ export default {
   computed: {
     ...mapState(["instanceName", "core", "appName"]),
     stillLoading() {
-      return (
-        this.loading.getConfiguration ||
-        this.loading.configureModule ||
-        this.loading.getStatus
-      );
+      // Not getStatus: a disabled NsSlider drops the value set by the configuration
+      return this.loading.getConfiguration || this.loading.configureModule;
     },
     isDbPasswordActive() {
       // before the configuration loads every instance looks unconfigured
