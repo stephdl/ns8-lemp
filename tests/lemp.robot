@@ -460,10 +460,22 @@ Check a restore turns Let's Encrypt off
     Should Be Equal As Integers    ${rc}    0
     [Teardown]    Remove the restored instance and the backup
 
-Check a clone turns Let's Encrypt off
+Check a clone is an identical copy without Let's Encrypt
     Save Let's Encrypt as on
     ${clone} =    Run task    cluster/clone-module    {"module":"${module_id}","node":1,"replace":false}
     Let's Encrypt is off    ${clone}[module_id]
+    # An identical copy, next to its running source
+    ${source} =    Run task    module/${module_id}/get-configuration    {}
+    ${config} =    Run task    module/${clone}[module_id]/get-configuration    {}
+    Should Be True    ${config}[route_configured]
+    FOR    ${key}    IN    host    php_version    php_memory_limit    db_name    user_domain    phpmyadmin_path    db_password_set    admin_password_set
+        Should Be Equal    ${config}[${key}]    ${source}[${key}]    ${key}
+    END
+    FOR    ${id}    IN    ${module_id}    ${clone}[module_id]
+        ${rc} =    Execute Command    runagent -m ${id} systemctl --user is-active nginx-app.service php-fpm-app.service mariadb-app.service
+        ...    return_rc=True    return_stdout=False
+        Should Be Equal As Integers    ${rc}    0    ${id} must run
+    END
     ${rc} =    Execute Command    remove-module --no-preserve ${clone}[module_id]    return_rc=True    return_stdout=False
     Should Be Equal As Integers    ${rc}    0
 

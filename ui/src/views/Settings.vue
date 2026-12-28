@@ -472,6 +472,14 @@
                   class="mg-bottom maxwidth"
                   ref="user_domain"
                 />
+                <NsInlineNotification
+                  v-if="isConfigLoaded && isLdapEnabled && isUserDomainMissing"
+                  kind="warning"
+                  :title="$t('settings.user_domain_missing_title')"
+                  :description="$t('settings.user_domain_missing_description')"
+                  :showCloseButton="false"
+                  class="maxwidth"
+                />
               </template>
             </div>
           </cv-tile>
@@ -670,6 +678,7 @@ export default {
       isPhpmyadminEnabled: true,
       isLdapEnabled: false,
       userDomain: "",
+      configuredUserDomain: "",
       userDomains: [],
       smarthost: { enabled: false, host: "" },
       mailFrom: "",
@@ -723,7 +732,7 @@ export default {
       return !this.isAdminPasswordSet || this.isChangeAdminPassword;
     },
     isRouteMissing() {
-      // a first configuration has no route yet: only a saved host without route means a clone
+      // a first configuration has no route yet: a saved host without route means a clone of an older release
       return (
         !this.loading.getConfiguration &&
         this.configuredHost &&
@@ -769,11 +778,19 @@ export default {
       }));
     },
     userDomainOptions() {
-      return this.userDomains.map((domain) => ({
+      // keep the saved domain selectable while it is not in the cluster
+      const domains = new Set(this.userDomains);
+      if (this.configuredUserDomain) {
+        domains.add(this.configuredUserDomain);
+      }
+      return [...domains].sort().map((domain) => ({
         name: domain,
         label: domain,
         value: domain,
       }));
+    },
+    isUserDomainMissing() {
+      return !!this.userDomain && !this.userDomains.includes(this.userDomain);
     },
     mailFromPlaceholder() {
       return "noreply@" + (this.host || "www.example.org");
@@ -950,10 +967,9 @@ export default {
       this.isAdminPasswordSet = config.admin_password_set;
       this.isPhpmyadminEnabled = config.phpmyadmin_enabled;
       this.userDomains = config.user_domains_list;
-      // a deleted domain would block every save, show it as disabled
-      const hasDomain = config.user_domains_list.includes(config.user_domain);
-      this.isLdapEnabled = hasDomain;
-      this.userDomain = hasDomain ? config.user_domain : "";
+      this.configuredUserDomain = config.user_domain;
+      this.isLdapEnabled = !!config.user_domain;
+      this.userDomain = config.user_domain;
       this.smarthost = config.smarthost;
       this.mailFrom = config.mail_from;
       this.isChangeDbPassword = false;
