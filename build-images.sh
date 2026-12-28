@@ -42,7 +42,7 @@ php86_extension_pins=(
 # The PHP 8.6 image has no pecl, which the installer above needs, so it has its own installer
 # ghcr.io gives no release date to Renovate, so the tag is read from GitHub releases
 # renovate: datasource=github-releases packageName=mlocati/install-php-extensions
-php86_extension_installer_version=0.14.0
+php86_extension_installer_version=0.14.1
 php86_extension_installer_image="ghcr.io/mlocati/install-php-extensions:${php86_extension_installer_version}"
 composer_image="docker.io/composer:2.11.4"
 node_image="docker.io/library/node:26.15.1-slim"
