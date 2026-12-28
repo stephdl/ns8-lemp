@@ -422,10 +422,12 @@ Check PHP 8.6
 Check PHP 8.4
     Check PHP version    8.4
 
-Check a refused certificate is not saved
+Check a refused certificate saves nothing
     # No certificate can be issued for the .test domain
-    Configure    "php_version":"8.4","lets_encrypt":true    rc_expected=3
+    Configure    "php_version":"8.4","lets_encrypt":true,"host":"refused.ns8-ci.test","php_memory_limit":"300M"    rc_expected=3
     Let's Encrypt is off    ${module_id}
+    The configuration is    {${BASE_CONFIG},"php_version":"8.4"}
+    The site answers
 
 Check a restore turns Let's Encrypt off
     ${instances} =    List the lemp instances

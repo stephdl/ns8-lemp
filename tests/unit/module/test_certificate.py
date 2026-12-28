@@ -76,22 +76,29 @@ def test_clone_forgets_the_certificate(step):
     assert step.done.tasks == []
 
 
+def save(step, request):
+    """Run the steps that save something, in the order of the agent."""
+    names = sorted(path.name for path in (ACTIONS / "configure-module").iterdir())
+    for name in names:
+        if name.endswith(("configure_traefik", "configure_environment_vars")):
+            step("configure-module/" + name, request)
+
+
 @pytest.mark.parametrize("wanted", [True, False])
-def test_the_choice_is_saved_after_the_route(step, wanted):
-    request = {**DEFAULT_SETTINGS, "host": "www.example.org", "lets_encrypt": wanted}
-    done = step("configure-module/10configure_environment_vars", request)
-    assert "TRAEFIK_LETS_ENCRYPT" not in done.env
-    done = step("configure-module/20configure_traefik", request)
-    assert done.routes[0]["lets_encrypt"] is wanted
-    assert done.env["TRAEFIK_LETS_ENCRYPT"] == str(wanted)
+def test_an_accepted_route_saves_the_settings(step, wanted):
+    save(step, {**DEFAULT_SETTINGS, "host": "www.example.org", "lets_encrypt": wanted})
+    assert step.done.routes[0]["lets_encrypt"] is wanted
+    assert step.done.env["TRAEFIK_LETS_ENCRYPT"] == str(wanted)
+    assert step.done.env["TRAEFIK_HOST"] == "www.example.org"
 
 
-def test_a_refused_certificate_is_not_saved(step, monkeypatch):
+def test_a_refused_certificate_saves_nothing(step, monkeypatch, tmp_path):
     def refuse(route):
         sys.exit(3)
 
     monkeypatch.setattr(agent, "set_route", refuse, raising=False)
     with pytest.raises(SystemExit):
-        step("configure-module/20configure_traefik",
-             {**DEFAULT_SETTINGS, "host": "www.example.org", "lets_encrypt": True})
-    assert "TRAEFIK_LETS_ENCRYPT" not in step.done.env
+        save(step, {**DEFAULT_SETTINGS, "host": "www.example.org", "lets_encrypt": True,
+                    "db_password": "Nethesis,1234", "admin_password": "Nethesis,1234"})
+    assert step.done.env == {}
+    assert list((tmp_path / "secrets").iterdir()) == []
