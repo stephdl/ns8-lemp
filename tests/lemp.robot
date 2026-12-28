@@ -23,6 +23,38 @@ An invalid custom file is refused
     Should Be Equal    ${config['php_memory_limit']}    256M
     In the module    mv /tmp/custom.bak ${path}
 
+Save Let's Encrypt as on
+    [Documentation]    The state of a site with a valid certificate, which a test node cannot get
+    In the module    python3 -c 'import agent; agent.set_env("TRAEFIK_LETS_ENCRYPT", "True")'
+    ${output} =    In the module    grep TRAEFIK_LETS_ENCRYPT environment
+    Should Be Equal    ${output.strip()}    TRAEFIK_LETS_ENCRYPT=True
+
+Let's Encrypt is off
+    [Arguments]    ${instance}
+    ${output} =    Execute Command    runagent -m ${instance} grep TRAEFIK_LETS_ENCRYPT environment
+    Should Be Equal    ${output.strip()}    TRAEFIK_LETS_ENCRYPT=False
+    ${config} =    Run task    module/${instance}/get-configuration    {}
+    Should Not Be True    ${config}[lets_encrypt]
+
+List the lemp instances
+    ${output} =    Execute Command    api-cli run list-installed-modules | jq -r 'to_entries[] | .value[] | .id | select(test("^lemp[0-9]+$"))'
+    RETURN    ${output.split()}
+
+Remove the restored instance and the backup
+    # Found by name or by comparison: a failed restore returns no module name
+    ${output} =    Execute Command    api-cli run cluster/list-backups | jq -r '.backups[] | select(.name == "lemp-test") | .id'
+    FOR    ${id}    IN    @{output.split()}
+        Execute Command    api-cli run cluster/remove-backup --data '{"id":${id}}'
+    END
+    ${instances} =    List the lemp instances
+    FOR    ${id}    IN    @{instances}
+        IF    $id not in $instances_before    Execute Command    remove-module --no-preserve ${id}
+    END
+    ${output} =    Execute Command    api-cli run cluster/list-backup-repositories | jq -r '.repositories[] | select(.name == "lemp-test") | .id'
+    FOR    ${id}    IN    @{output.split()}
+        Execute Command    api-cli run cluster/remove-backup-repository --data '{"id":"${id}"}'
+    END
+
 Login to cluster-admin
     New Page    https://${NODE_ADDR}/cluster-admin/
     Fill Text    text="Username"    ${ADMIN_USER}
@@ -389,6 +421,56 @@ Check PHP 8.6
 
 Check PHP 8.4
     Check PHP version    8.4
+
+Check a refused certificate is not saved
+    # No certificate can be issued for the .test domain
+    Configure    "php_version":"8.4","lets_encrypt":true    rc_expected=3
+    Let's Encrypt is off    ${module_id}
+
+Check a restore turns Let's Encrypt off
+    ${instances} =    List the lemp instances
+    Set Suite Variable    ${instances_before}    ${instances}
+    Save Let's Encrypt as on
+    ${uuid} =    In the module    printenv MODULE_UUID
+    # A repository URL must be unique: reuse the one of the node if it exists
+    ${ip} =    Execute Command    redis-cli hget node/1/vpn ip_address
+    ${url} =    Set Variable    webdav:http://${ip.strip()}:4694
+    ${repos} =    Run task    cluster/list-backup-repositories    {}
+    ${found} =    Evaluate    [r["id"] for r in $repos["repositories"] if r["url"] == "${url}"]
+    IF    ${found}
+        VAR    ${repository}    ${found}[0]
+    ELSE
+        ${created} =    Run task    cluster/add-backup-repository
+        ...    {"provider":"cluster","name":"lemp-test","url":"${url}","password":"","parameters":{}}
+        VAR    ${repository}    ${created}[id]
+    END
+    # run-backup skips a disabled backup, so enable it on a far schedule
+    ${backup_id} =    Run task    cluster/add-backup
+    ...    {"name":"lemp-test","instances":["${module_id}"],"repository":"${repository}","schedule":"*-12-31 03:17:00","retention":1,"enabled":true}
+    Run task    cluster/run-backup    {"id":${backup_id}}    decode_json=${FALSE}
+    ${restored} =    Run task    cluster/restore-module
+    ...    {"repository":"${repository}","path":"lemp/${uuid.strip()}","snapshot":"","node":1,"replace":false}
+    Let's Encrypt is off    ${restored}[module_id]
+    ${config} =    Run task    module/${restored}[module_id]/get-configuration    {}
+    Should Be Equal    ${config}[host]    ${TEST_HOST}
+    ${rc} =    Execute Command    runagent -m ${restored}[module_id] systemctl --user is-active nginx-app.service php-fpm-app.service mariadb-app.service
+    ...    return_rc=True    return_stdout=False
+    Should Be Equal As Integers    ${rc}    0
+    [Teardown]    Remove the restored instance and the backup
+
+Check a clone turns Let's Encrypt off
+    Save Let's Encrypt as on
+    ${clone} =    Run task    cluster/clone-module    {"module":"${module_id}","node":1,"replace":false}
+    Let's Encrypt is off    ${clone}[module_id]
+    ${rc} =    Execute Command    remove-module --no-preserve ${clone}[module_id]    return_rc=True    return_stdout=False
+    Should Be Equal As Integers    ${rc}    0
+
+Check a move turns Let's Encrypt off
+    Save Let's Encrypt as on
+    ${moved} =    Run task    cluster/clone-module    {"module":"${module_id}","node":1,"replace":true}
+    Set Suite Variable    ${module_id}    ${moved}[module_id]
+    Let's Encrypt is off    ${module_id}
+    Wait Until Keyword Succeeds    60 seconds    2 seconds    The site answers
 
 Take screenshots
     [Tags]    ui

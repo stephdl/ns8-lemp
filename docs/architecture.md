@@ -142,10 +142,10 @@ backed up: they are rebuilt.
 `restore-module` copies the settings and the phpMyAdmin path back, then loads the dump in a
 temporary MariaDB container with no network. It sets the health check accounts again, since the
 dump brings those of the source. Then it runs `configure-module` without passwords: the restored
-secrets keep them. Without the user domain in the cluster, LDAP is dropped with a warning.
+secrets keep them. Let's Encrypt is off. Without the user domain in the cluster, LDAP is dropped with a warning.
 
 `clone-module` without `replace` drops the route host and stops: the clone needs a new host name.
-With `replace`, a move, it runs `configure-module` with the same settings.
+With `replace`, a move, it runs `configure-module` with the same settings. Both turn Let's Encrypt off.
 
 ## Events and update
 
