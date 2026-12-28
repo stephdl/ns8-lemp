@@ -430,7 +430,7 @@
             </div>
             <div class="section-body">
               <NsInlineNotification
-                v-if="!loading.getConfiguration && !userDomainOptions.length"
+                v-if="isConfigLoaded && !userDomainOptions.length"
                 kind="info"
                 :title="$t('settings.no_user_domain_title')"
                 :description="$t('settings.no_user_domain_description')"
@@ -492,7 +492,7 @@
                 ref="mail_from"
               />
               <NsInlineNotification
-                v-if="!loading.getConfiguration && !smarthost.enabled"
+                v-if="isConfigLoaded && !smarthost.enabled"
                 kind="warning"
                 :title="$t('settings.smarthost_disabled_title')"
                 :description="$t('settings.smarthost_disabled_description')"
@@ -1105,7 +1105,10 @@ export default {
         }
         const param = validationError.parameter;
         let message = "settings." + validationError.error;
-        if (!this.$te(message)) {
+        if (param === "mail_from") {
+          // The schema reports several codes for one wrong address
+          message = "settings.mail_from_format";
+        } else if (!this.$te(message)) {
           message = "error.validation_error";
         }
         if (this.hasErrorPlace(param)) {
