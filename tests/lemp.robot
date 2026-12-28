@@ -436,7 +436,7 @@ Check a restore turns Let's Encrypt off
     ${ip} =    Execute Command    redis-cli hget node/1/vpn ip_address
     ${url} =    Set Variable    webdav:http://${ip.strip()}:4694
     ${repos} =    Run task    cluster/list-backup-repositories    {}
-    ${found} =    Evaluate    [r["id"] for r in $repos["repositories"] if r["url"] == $url]
+    ${found} =    Evaluate    [r["id"] for r in $repos["repositories"] if r["url"] == "${url}"]
     IF    ${found}
         VAR    ${repository}    ${found}[0]
     ELSE
