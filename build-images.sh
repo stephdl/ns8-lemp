@@ -27,7 +27,7 @@ phpmyadmin_image="docker.io/phpmyadmin:5.2.3-fpm"
 php_images=(
     "docker.io/php:8.2.37-fpm-trixie"
     "docker.io/php:8.3.38-fpm-trixie"
-    "docker.io/php:8.4.28-fpm-trixie"
+    "docker.io/php:8.4.29-fpm-trixie"
     "docker.io/php:8.5.14-fpm-trixie"
     "docker.io/php:8.6.1-fpm-trixie"
 )
