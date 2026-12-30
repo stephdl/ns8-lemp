@@ -116,7 +116,7 @@ Image-Build führt sie dann das Szenario `install` auf einem QEMU-Knoten aus.
 ## Übersetzungen
 
 Die Oberfläche ist ins Englische, Französische, Italienische, Deutsche, Spanische,
-Portugiesische, brasilianische Portugiesisch, Baskische, Niederländische und Arabische
-übersetzt, in `ui/public/i18n/<lang>/translation.json`. Diese README und die Seiten in `docs/`
-sind ins Französische, Spanische, Italienische und Deutsche übersetzt, in `README.<lang>.md`
-und `docs/<lang>/`.
+Portugiesische, Baskische, Niederländische und Arabische übersetzt, in
+`ui/public/i18n/<lang>/translation.json`. Diese README und die Seiten in `docs/` sind ins
+Französische, Spanische, Italienische und Deutsche übersetzt, in `README.<lang>.md` und
+`docs/<lang>/`.

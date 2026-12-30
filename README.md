@@ -108,7 +108,7 @@ scenario on a QEMU node after the image build.
 
 ## Translations
 
-The UI is translated into English, French, Italian, German, Spanish, Portuguese, Brazilian
-Portuguese, Basque, Dutch and Arabic, in `ui/public/i18n/<lang>/translation.json`. This README
-and the pages of `docs/` are translated into French, Spanish, Italian and German, in
-`README.<lang>.md` and `docs/<lang>/`.
+The UI is translated into English, French, Italian, German, Spanish, Portuguese, Basque, Dutch
+and Arabic, in `ui/public/i18n/<lang>/translation.json`. This README and the pages of `docs/`
+are translated into French, Spanish, Italian and German, in `README.<lang>.md` and
+`docs/<lang>/`.
