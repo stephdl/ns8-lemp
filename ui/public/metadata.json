@@ -8,7 +8,6 @@
     "de": "Betreiben Sie eine PHP-Website mit nginx, PHP-FPM 8.2 bis 8.6, MariaDB und phpMyAdmin, mit Mailversand über den Smarthost des Clusters.",
     "es": "Aloje un sitio web PHP con nginx, PHP-FPM 8.2 a 8.6, MariaDB y phpMyAdmin, con envío de correo a través del smarthost del clúster.",
     "pt": "Aloje um site web PHP com nginx, PHP-FPM 8.2 a 8.6, MariaDB e phpMyAdmin, com envio de correio através do smarthost do cluster.",
-    "pt_BR": "Hospede um site PHP com nginx, PHP-FPM 8.2 a 8.6, MariaDB e phpMyAdmin, com envio de e-mail pelo smarthost do cluster.",
     "eu": "Ostatatu PHP webgune bat nginx, PHP-FPM 8.2tik 8.6ra, MariaDB eta phpMyAdmin-ekin, klusterraren smarthost bidezko posta-bidalketarekin.",
     "nl": "Host een PHP-website met nginx, PHP-FPM 8.2 tot 8.6, MariaDB en phpMyAdmin, met e-mail via de smarthost van het cluster.",
     "ar": "استضف موقع PHP مع nginx و PHP-FPM من 8.2 إلى 8.6 و MariaDB و phpMyAdmin، مع إرسال البريد عبر المضيف الذكي للعنقود."

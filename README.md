@@ -1,5 +1,7 @@
 # ns8-lemp
 
+**English** · [Français](README.fr.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Deutsch](README.de.md)
+
 Host one PHP web site on [NethServer 8](https://github.com/NethServer/ns8-core), with nginx,
 PHP-FPM, MariaDB and phpMyAdmin. Each instance serves one host name and owns one site database.
 Pick a PHP version, a preset for WordPress or for a PHP framework, and keep your own
@@ -104,7 +106,9 @@ tests/unit/run.sh
 The CI runs them before each image build, and a failure stops the build. It then runs the `install`
 scenario on a QEMU node after the image build.
 
-## UI translation
+## Translations
 
-The UI is in English, French, Italian, German, Spanish, Portuguese, Brazilian Portuguese, Basque,
-Dutch and Arabic. The files are in `ui/public/i18n/`. The module is not on Weblate yet.
+The UI is translated into English, French, Italian, German, Spanish, Portuguese, Basque, Dutch
+and Arabic, in `ui/public/i18n/<lang>/translation.json`. This README and the pages of `docs/`
+are translated into French, Spanish, Italian and German, in `README.<lang>.md` and
+`docs/<lang>/`.

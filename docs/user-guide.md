@@ -1,5 +1,7 @@
 # User guide
 
+**English** · [Français](fr/user-guide.md) · [Español](es/user-guide.md) · [Italiano](it/user-guide.md) · [Deutsch](de/user-guide.md)
+
 This guide is for the person who builds and runs the web site: upload the files, connect the
 database, set up WordPress, add cron jobs and nginx rules. The module has no FTP account: you work
 from a shell on the NS8 node, so you need SSH access to it. Your administrator gives you the
