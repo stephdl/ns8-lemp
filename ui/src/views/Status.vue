@@ -431,6 +431,7 @@
       :visible="isShownRestartModuleModal"
       :node="status.node"
       @hide="isShownRestartModuleModal = false"
+      @restarted="getStatus"
     />
   </cv-grid>
 </template>
